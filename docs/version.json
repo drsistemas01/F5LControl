@@ -1,0 +1,16 @@
+{
+  "fw": {
+    "version": "3.1.15",
+    "tipo": "mejora",
+    "urgencia": "opcional",
+    "fecha": "2026-11-10",
+    "notas": "Pantallas mas claras: vuelo NULO con los colores invertidos en el resultado; sin rearranque, la pantalla de arranque con los colores invertidos; letras de F5L mas separadas. Incluye lo de la 3.1.11-3.1.13: resultado sin zoom, entrada PWM invertida opcional y rearranque configurable."
+  },
+  "web": {
+    "version": "4.0.8",
+    "tipo": "mejora",
+    "urgencia": "recomendada",
+    "fecha": "2026-11-30",
+    "notas": "Nueva web F5X Control 4.0: categorias por archivo mod (F5L, F5L TRAINING, F5J), corte exacto en el grafico, F5J ALT, nuevo logo. SOLO para placas con pantalla y firmware 4.0. Placas 3.x o sin pantalla: seguir con la web 3.1.27 (enlace en el cartel de la web)."
+  }
+}
