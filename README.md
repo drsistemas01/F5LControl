@@ -491,10 +491,53 @@ Sensores soportados: BMP180, BMP280, BME280, BMP580. El firmware detecta automá
 
 | Barómetro | ESP32-C3 |
 |---|---|
-| VCC | VCC |
+| VCC | 3V3 (nunca a 5 V) |
 | GND | GND |
 | SDA | GPIO 5 |
 | SCL | GPIO 6 |
+
+### Alimentación
+
+> [!CAUTION]
+> **La placa ESP32-C3 Super Mini soporta como máximo 6 V en el pin `5V`.** Si le das más tensión, se quema el regulador y puede quemarse la placa entera.
+
+**Formas de alimentar la placa:**
+
+| Fuente | Tensión | ¿Se puede conectar directo? |
+|---|---|---|
+| USB-C (PC o cargador) | 5 V | ✅ Sí |
+| BEC del ESC o del receptor, de 5 V | 5 V | ✅ Sí, al pin `5V` |
+| BEC de 6 V | 6 V | ⚠️ Sí, pero está en el límite: mejor configurarlo en 5 V |
+| Batería 1S LiPo (3,7–4,2 V) | hasta 4,2 V | ✅ Sí, al pin `5V` |
+| Batería 2S o más, o BEC de más de 6 V | más de 6 V | ❌ **No**: hace falta un **step-down** |
+
+**Caso especial: alimentación de más de 6 V (con step-down)**
+
+Si la única fuente disponible tiene más de 6 V (por ejemplo una batería 2S de 8,4 V o un BEC de 7,4 V), hay que poner un **módulo step-down** (reductor DC-DC) entre la fuente y la placa. Por ejemplo un MP1584 o un Mini-360, que ocupan poco y pesan poco.
+
+```
+   FUENTE  (más de 6 V)              STEP-DOWN                  ESP32-C3 Super Mini
+  ┌───────────────────┐        ┌──────────────────┐        ┌─────────────────────┐
+  │  +  ──────────────┼───────►│ IN+        OUT+ ─┼───────►│ 5V                  │
+  │                   │        │                  │        │                     │
+  │  –  ──────────────┼───┬───►│ IN–        OUT– ─┼───┬───►│ GND                 │
+  └───────────────────┘   │    └──────────────────┘   │    └─────────────────────┘
+                          │                           │
+                          └─────── GND COMÚN ─────────┴──── GND del receptor y del ESC
+```
+
+Pasos:
+
+1. **Antes de conectar la placa**, alimentá solo el step-down y ajustá su salida a **5,0 V** con el preset, midiendo con un tester.
+2. Recién con la salida en 5 V, conectá `OUT+` al pin **`5V`** de la placa y `OUT–` a **`GND`**.
+3. La **masa tiene que ser común** entre la fuente, el step-down, la placa, el receptor y el ESC.
+4. Volvé a medir con todo conectado: en el pin `5V` tiene que haber entre **4,8 y 5,2 V**.
+
+> [!WARNING]
+> - **No conectes nunca más de 6 V al pin `5V`**, ni siquiera por un momento.
+> - **No alimentes por el pin `3V3`** desde una fuente externa: ese pin es la salida del regulador interno de la placa.
+> - El **barómetro va a 3,3 V** (pin `3V3` de la placa), nunca a 5 V.
+> - Para conectar el USB a la PC con la placa instalada en el modelo, desconectá la batería antes, para no mezclar las dos alimentaciones.
 
 ### Receptores probados
 
@@ -544,6 +587,7 @@ Antes de volar verificar:
 
 - señal PWM máxima 3.3 V
 - masa común entre receptor, ESC y ESP32-C3
+- alimentación de la placa de 6 V como máximo (si es mayor, usar step-down regulado a 5 V: ver [Alimentación](#alimentación))
 - barómetro detectado
 - respuesta correcta del ESC
 - sentido correcto del acelerador
