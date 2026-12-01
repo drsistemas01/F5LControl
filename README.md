@@ -26,7 +26,7 @@ Desde la **versión 4.0** el firmware **no trae reglas fijas**: las reglas de la
 >
 > ### Qué cambia
 > - El firmware **ya no trae reglas fijas**: las reglas de la categoría (tiempo de motor, altura de corte, rearranque, cómo se mide la altura de corte y qué muestra la pantalla) vienen en un **archivo mod firmado** que se carga desde la web.
-> - La misma placa sirve para **F5L**, **F5L TRAINING**, **F5J** o cualquier categoría que tenga su mod. La placa **verifica la firma** al cargarlo y en cada arranque: nadie puede cambiar las reglas.
+> - La misma placa sirve para **F5L**, **F5L TRAINING**, **F5J**, **F5J TRAINING** o cualquier categoría que tenga su mod. La placa **verifica la firma** al cargarlo y en cada arranque: nadie puede cambiar las reglas.
 > - Al encender, la pantalla muestra la **categoría** y después su **huella** (4 letras, por ejemplo `1C2F`) con la versión del firmware. Cada vuelo queda grabado con el mod con el que se voló.
 > - El **rearranque** ya no se configura en la web: lo trae el mod.
 > - **F5J:** la altura de inicio es la **máxima hasta 10 s después del corte**, como pide el reglamento, y se marca en el gráfico como **"F5J ALT"**. El corte se graba con su **altura y tiempo exactos**.
@@ -49,7 +49,7 @@ Desde la **versión 4.0** el firmware **no trae reglas fijas**: las reglas de la
 >
 > 1. Conectate con la web 4.0.
 > 2. Andá a **Configuración → 🏷️ Categoría (mod)**.
-> 3. Elegí el mod (F5L, F5L TRAINING, F5J…) y revisá el resumen de sus reglas.
+> 3. Elegí el mod (F5L, F5L TRAINING, F5J, F5J TRAINING…) y revisá el resumen de sus reglas.
 > 4. Tocá **"Cargar este mod en la placa"** y confirmá.
 > 5. La placa verifica el mod y se reinicia: al encender tiene que mostrar la categoría y su huella.
 >
@@ -278,7 +278,7 @@ Para uso normal, solo hacer flasheo estándar.
 
 ### Rearranque del motor
 
-El rearranque lo define **el mod** (desde la versión 4.0 ya no se configura en la web). Por ejemplo, **F5L** es sin rearranque y **F5L TRAINING** es con rearranque.
+El rearranque lo define **el mod** (desde la versión 4.0 ya no se configura en la web). Por ejemplo, **F5L** y **F5J** son sin rearranque, y **F5L TRAINING** y **F5J TRAINING** son con rearranque.
 
 - **Con rearranque:** si el motor se corta y volvés a acelerar después de la espera que fija el mod, el motor vuelve a arrancar **sin límites** y el vuelo queda **NULO**.
 - **Sin rearranque:** cuando el motor se corta por cualquier motivo (altura, tiempo, acelerador bajo, pérdida de señal o fallo del barómetro) queda **bloqueado** y **no se puede volver a encender** hasta reiniciar el equipo (desconectando la batería o con el botón BOOT, ver *Cómo reiniciar el equipo*). El vuelo se sigue grabando y queda **válido**.
@@ -563,6 +563,7 @@ Las reglas de cada categoría vienen en su mod. Una categoría puede tener una v
 | **F5L** | 30 s | 90 m | en el instante del corte | no | altura máxima |
 | **F5L TRAINING** | 30 s | 90 m | en el instante del corte | sí (espera 10 s) | altura máxima |
 | **F5J** | 30 s | no corta (solo registra) | máxima hasta 10 s después del corte | no | altura de corte |
+| **F5J TRAINING** | 30 s | no corta (solo registra) | máxima hasta 10 s después del corte | sí (espera 10 s) | altura de corte |
 
 Se irán sumando mods para otras categorías.
 
