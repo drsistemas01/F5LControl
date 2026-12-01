@@ -32,7 +32,7 @@ Desde la **versión 4.0** el firmware **no trae reglas fijas**: las reglas de la
 > - **F5J:** la altura de inicio es la **máxima hasta 10 s después del corte**, como pide el reglamento, y se marca en el gráfico como **"F5J ALT"**. El corte se graba con su **altura y tiempo exactos**.
 >
 > ### ⚠️ Solo para placas CON pantalla (OLED)
-> La 4.0 necesita la pantalla. Una placa **sin pantalla** con la 4.0 **no vuela** (queda en Bluetooth con **E5 · SIN LCD**). Las placas sin pantalla se quedan en la **3.1.15**: firmware en [`FW/FW_VERSIONS_OLDS/v3.1.15`](FW/FW_VERSIONS_OLDS/v3.1.15) y [web 3.1.27](https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/Web%20v3.1.27/index.html).
+> La 4.0 necesita la pantalla. Una placa **sin pantalla** con la 4.0 **no vuela** (queda en Bluetooth con **E5 · SIN LCD**). Las placas sin pantalla se quedan en la **3.1.15**: firmware en [`FW/FW_VERSIONS_OLDS/v3.1.15`](FW/FW_VERSIONS_OLDS/v3.1.15) y [web 3.1.28](https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/Web%20v3.1.28/index.html).
 >
 > ### Cómo se actualiza
 > **A) Por Bluetooth, desde la web** (placas con firmware 3.1.0 o superior)
@@ -59,7 +59,7 @@ Desde la **versión 4.0** el firmware **no trae reglas fijas**: las reglas de la
 > Se conservan los **vuelos guardados**, el piloto, el modelo, los pines y el resto de la configuración. Solo cambia el rearranque, que ahora decide el mod.
 >
 > ### Volver a la 3.x
-> Cargá el firmware **3.1.15** por cable (o desde la web 3.1.27 con el `.bin`) y usá la **web 3.1.27**.
+> Cargá el firmware **3.1.15** por cable (o desde la web 3.1.28 con el `.bin`) y usá la **web 3.1.28**.
 
 ---
 
@@ -180,11 +180,11 @@ Este repositorio público contiene todo lo necesario para instalar y utilizar **
 > | Tu placa | Firmware | Web |
 > |---|:---:|:---:|
 > | 🖥️ **Con pantalla OLED** | **`4.0.4`** | **`4.0.10`** |
-> | ⬛ **Sin pantalla** | **`3.1.15`** (última para placas sin pantalla) | **`3.1.27`** |
+> | ⬛ **Sin pantalla** | **`3.1.15`** (última para placas sin pantalla) | **`3.1.28`** |
 >
 > - Una placa **con pantalla** y firmware 3.x: al conectarla, la web 4.0 ofrece **actualizarla a la 4.0** por Bluetooth.
 > - Una placa **sin pantalla** que se actualice a la 4.0 **no vuela**: queda en Bluetooth con el error **E5 · SIN LCD**. Las placas sin pantalla tienen que quedarse en la **3.1.15**, que sigue disponible.
-> - **Firmware 4.0 y Web 4.0 van juntos:** la web 4.0 solo funciona con firmware 4.0. Con firmware 3.1.15 hay que usar la web 3.1.27.
+> - **Firmware 4.0 y Web 4.0 van juntos:** la web 4.0 solo funciona con firmware 4.0. Con firmware 3.1.15 hay que usar la web 3.1.28.
 
 **VERSION FW:** `4.0.4`  
 **VERSION WEB:** `4.0.10`
