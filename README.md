@@ -21,6 +21,46 @@ El proyecto nació con el objetivo de disponer de un equipo **simple, económico
 
 Desde la **versión 4.0** el firmware **no trae reglas fijas**: las reglas de la categoría (altura y tiempo de corte, rearranque, etc.) se cargan en la placa con un **archivo mod** firmado, que se elige desde la web. Así, la misma placa sirve para F5L, F5J o cualquier categoría que tenga su mod.
 
+> [!IMPORTANT]
+> ## 🆕 Nueva versión 4.0 — F5X Control
+>
+> ### Qué cambia
+> - El firmware **ya no trae reglas fijas**: las reglas de la categoría (tiempo de motor, altura de corte, rearranque, cómo se mide la altura de corte y qué muestra la pantalla) vienen en un **archivo mod firmado** que se carga desde la web.
+> - La misma placa sirve para **F5L**, **F5L TRAINING**, **F5J** o cualquier categoría que tenga su mod. La placa **verifica la firma** al cargarlo y en cada arranque: nadie puede cambiar las reglas.
+> - Al encender, la pantalla muestra la **categoría** y después su **huella** (4 letras, por ejemplo `1C2F`) con la versión del firmware. Cada vuelo queda grabado con el mod con el que se voló.
+> - El **rearranque** ya no se configura en la web: lo trae el mod.
+> - **F5J:** la altura de inicio es la **máxima hasta 10 s después del corte**, como pide el reglamento, y se marca en el gráfico como **"F5J ALT"**. El corte se graba con su **altura y tiempo exactos**.
+>
+> ### ⚠️ Solo para placas CON pantalla (OLED)
+> La 4.0 necesita la pantalla. Una placa **sin pantalla** con la 4.0 **no vuela** (queda en Bluetooth con **E5 · SIN LCD**). Las placas sin pantalla se quedan en la **3.1.15**: firmware en [`FW/FW_VERSIONS_OLDS/v3.1.15`](FW/FW_VERSIONS_OLDS/v3.1.15) y [web 3.1.27](https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/Web%20v3.1.27/index.html).
+>
+> ### Cómo se actualiza
+> **A) Por Bluetooth, desde la web** (placas con firmware 3.1.0 o superior)
+>
+> 1. Abrí la **web 4.0** y conectate a la placa.
+> 2. Si tiene pantalla y firmware 3.x, aparece el cartel **"Esta placa se puede pasar a la versión 4.0"**.
+> 3. Tocá **"⬆️ Actualizar el firmware a 4.0.x"** y confirmá (sin internet: **"📂 Desde un archivo .bin…"** con el `firmware_v4.x.x.bin` de `FW/BIN`).
+> 4. Esperá a que termine, sin desconectar ni cerrar la web. La placa se reinicia sola.
+>
+> **B) Por cable** (firmware anterior a 3.1.0, o placas nuevas): seguí el [manual de flasheo](FW/Manual_Flasheo_ESP32-C3.pdf) con los archivos de `FW/BIN`.
+>
+> ### Después de actualizar: la placa queda VACÍA
+> Al pasar a la 4.0 la placa queda **sin categoría** y **no vuela** hasta cargarle un mod (pantalla **F5 · SIN MOD**, web **E4 · SIN MOD**). Para cargarle la categoría:
+>
+> 1. Conectate con la web 4.0.
+> 2. Andá a **Configuración → 🏷️ Categoría (mod)**.
+> 3. Elegí el mod (F5L, F5L TRAINING, F5J…) y revisá el resumen de sus reglas.
+> 4. Tocá **"Cargar este mod en la placa"** y confirmá.
+> 5. La placa verifica el mod y se reinicia: al encender tiene que mostrar la categoría y su huella.
+>
+> Para cambiar de categoría, se repite lo mismo con otro mod.
+>
+> ### Qué se conserva
+> Se conservan los **vuelos guardados**, el piloto, el modelo, los pines y el resto de la configuración. Solo cambia el rearranque, que ahora decide el mod.
+>
+> ### Volver a la 3.x
+> Cargá el firmware **3.1.15** por cable (o desde la web 3.1.27 con el `.bin`) y usá la **web 3.1.27**.
+
 ---
 
 ## Índice
