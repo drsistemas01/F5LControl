@@ -59,7 +59,7 @@ Desde la **versión 4.0** el firmware **no trae reglas fijas**: las reglas de la
 > Se conservan los **vuelos guardados**, el piloto, el modelo, los pines y el resto de la configuración. Solo cambia el rearranque, que ahora decide el mod.
 >
 > ### Volver a la 3.x
-> Cargá el firmware **3.1.15** por cable (o desde la web 3.1.28 con el `.bin`) y usá la **web 3.1.28**.
+> Cargá el **[firmware 3.1.15](FW/FW_VERSIONS_OLDS/v3.1.15)** por cable (o desde la web 3.1.28 con el `.bin`) y usá la **[web 3.1.28](https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/Web%20v3.1.28/index.html)**.
 
 ---
 
@@ -180,11 +180,13 @@ Este repositorio público contiene todo lo necesario para instalar y utilizar **
 > | Tu placa | Firmware | Web |
 > |---|:---:|:---:|
 > | 🖥️ **Con pantalla OLED** | **`4.0.4`** | **`4.0.10`** |
-> | ⬛ **Sin pantalla** | **`3.1.15`** (última para placas sin pantalla) | **`3.1.28`** |
+> | ⬛ **Sin pantalla** | **[`3.1.15`](FW/FW_VERSIONS_OLDS/v3.1.15)** (última para placas sin pantalla) | **[`3.1.28`](https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/Web%20v3.1.28/index.html)** |
 >
 > - Una placa **con pantalla** y firmware 3.x: al conectarla, la web 4.0 ofrece **actualizarla a la 4.0** por Bluetooth.
 > - Una placa **sin pantalla** que se actualice a la 4.0 **no vuela**: queda en Bluetooth con el error **E5 · SIN LCD**. Las placas sin pantalla tienen que quedarse en la **3.1.15**, que sigue disponible.
 > - **Firmware 4.0 y Web 4.0 van juntos:** la web 4.0 solo funciona con firmware 4.0. Con firmware 3.1.15 hay que usar la web 3.1.28.
+>
+> **⬇️ Para placas SIN pantalla:** 📦 [Firmware 3.1.15 (bin, bootloader y particiones)](FW/FW_VERSIONS_OLDS/v3.1.15) · 🌐 [Abrir la web 3.1.28](https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/Web%20v3.1.28/index.html)
 
 **VERSION FW:** `4.0.4`  
 **VERSION WEB:** `4.0.10`
