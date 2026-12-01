@@ -220,9 +220,18 @@
   </div>
   <!-- Web 4.0: placa NO compatible (firmware < 4.0 o sin pantalla OLED) -> la web se bloquea -->
   <div id="bloqBan" class="sinmodban hidden" style="border-color:var(--err);background:rgba(255,77,77,.10)">
-    <b data-i18n="bq_t">⛔ Esta placa no es compatible con la web 4.0</b>
+    <b id="bqTitNo" data-i18n="bq_t">⛔ Esta placa no es compatible con la web 4.0</b>
+    <b id="bqTitUpd" class="hidden" data-i18n="bq_t4">⬆️ Esta placa se puede pasar a la versión 4.0</b>
     <div id="bloqTxt" style="font-size:.9rem;margin-top:4px"></div>
-    <div class="hint" style="margin-top:6px"><span data-i18n="bq_hint">Para esta placa usá la web de siempre (3.1.27). Tocá ✂️ Cerrar para desconectar.</span> <a href="https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/v3.1.15/Web%20v3.1.27/index.html" target="_blank" rel="noopener" data-i18n="bq_link">Abrir la web 3.1.27</a></div>
+    <!-- Web 4.0.9: placa CON pantalla y firmware 3.x -> se ofrece actualizar a la 4.0 por Bluetooth -->
+    <div id="bloqUpd" class="hidden" style="margin-top:8px">
+      <button id="btnUpd4" class="mini" style="margin:0" data-i18n="bq_upd_btn">⬆️ Actualizar el firmware a la 4.0</button>
+      <button id="btnUpd4File" class="sec mini" style="margin:0 0 0 6px" data-i18n="bq_upd_file">📂 Desde un archivo .bin…</button>
+      <input type="file" id="upd4File" accept=".bin" style="display:none" />
+      <div class="hint" style="margin-top:6px" data-i18n="bq_upd_nota">Después de actualizar, la placa queda sin categoría (E4): cargale el mod en 🏷️ Categoría (mod). Los vuelos guardados se conservan.</div>
+      <div id="bqUpdMsg" class="hint" style="margin-top:4px"></div>
+    </div>
+    <div id="bqHintRow" class="hint" style="margin-top:6px"><span data-i18n="bq_hint">Para esta placa usá la web de siempre (3.1.27). Tocá ✂️ Cerrar para desconectar.</span> <a href="https://drsistemas01.github.io/F5LControl/FW/FW_VERSIONS_OLDS/Web%20v3.1.27/index.html" target="_blank" rel="noopener" data-i18n="bq_link">Abrir la web 3.1.27</a></div>
   </div>
   <!-- Web 4.0: placa con firmware 4 SIN mod cargado (virgen, E4) -->
   <div id="sinModBan" class="sinmodban hidden">
@@ -630,6 +639,16 @@
       bq_t:         { es: '⛔ Esta placa no es compatible con la web 4.0', en: '⛔ This board is not compatible with web 4.0' },
       bq_hint:      { es: 'Para esta placa usá la web de siempre (3.1.27). Tocá ✂️ Cerrar para desconectar.', en: 'Use the regular web (3.1.27) for this board. Tap ✂️ Close to disconnect.' },
       bq_link:      { es: 'Abrir la web 3.1.27', en: 'Open web 3.1.27' },
+      bq_t4:        { es: '⬆️ Esta placa se puede pasar a la versión 4.0', en: '⬆️ This board can be upgraded to version 4.0' },
+      bq_fw_upd:    { es: '• Tiene firmware <b>{v}</b> y pantalla: actualizala a la <b>4.0</b> para usar esta web.', en: '• It has firmware <b>{v}</b> and a display: upgrade it to <b>4.0</b> to use this web.' },
+      bq_upd_btn:   { es: '⬆️ Actualizar el firmware a la 4.0', en: '⬆️ Upgrade firmware to 4.0' },
+      bq_upd_nota:  { es: 'Después de actualizar, la placa queda sin categoría (E4): cargale el mod en 🏷️ Categoría (mod). Los vuelos guardados se conservan.', en: 'After upgrading, the board has no category (E4): load a mod in 🏷️ Category (mod). Saved flights are kept.' },
+      bq_upd_cable: { es: 'Esta placa no se puede actualizar por Bluetooth (firmware anterior a 3.1.0): actualizala por cable.', en: 'This board cannot be upgraded over Bluetooth (firmware older than 3.1.0): upgrade it by cable.' },
+      bq_upd_nover: { es: 'No se pudo consultar la versión publicada. Revisá la conexión a internet, o usá 📂 Desde un archivo .bin.', en: 'Could not check the published version. Check your internet connection, or use 📂 From a .bin file.' },
+      bq_upd_nopub: { es: 'El firmware 4.0 todavía no está publicado en el repositorio. Usá 📂 Desde un archivo .bin (firmware_v4.x.x.bin).', en: 'Firmware 4.0 is not published in the repository yet. Use 📂 From a .bin file (firmware_v4.x.x.bin).' },
+      bq_upd_file:  { es: '📂 Desde un archivo .bin…', en: '📂 From a .bin file…' },
+      bq_upd_conf_f:{ es: '¿Actualizar el firmware de la placa con el archivo', en: 'Upgrade the board firmware with the file' },
+      bq_upd_conf:  { es: '¿Actualizar el firmware de la placa a la versión', en: 'Upgrade the board firmware to version' },
       bq_fw:        { es: '• Tiene firmware <b>{v}</b>: la web 4.0 necesita <b>firmware 4.0 o superior</b>.', en: '• It has firmware <b>{v}</b>: web 4.0 needs <b>firmware 4.0 or newer</b>.' },
       bq_lcd:       { es: '• <b>No tiene pantalla (OLED)</b>: la versión 4.0 es solo para placas con pantalla.', en: '• <b>It has no display (OLED)</b>: version 4.0 is only for boards with a display.' },
       sm_t:         { es: '⚠️ Esta placa no tiene categoría cargada.', en: '⚠️ This board has no category loaded.' },
@@ -958,7 +977,7 @@
     const CH_COMMAND = 'f1a70003-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_DATA    = 'f1a70004-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_OTA     = 'f1a70005-5b3c-4d9a-9e21-0a1b2c3d4e5f';   // OTA: bloques de firmware
-    const WEB_VERSION = '4.0.8'; // changelog de la Web en docs/history_WEB.md
+    const WEB_VERSION = '4.0.10'; // changelog de la Web en docs/history_WEB.md
 
     let device, chStatus, chCommand, chData, chOta;
     let flights = [];          // [{id, n, dur}]
@@ -1735,6 +1754,40 @@
       }
       return div;
     }
+    // Web 4.0.9: versión del firmware 4 publicada (version.json "fw4"; la clave "fw" queda para la línea 3.x,
+    // así la web 3 no les ofrece la 4.0 a las placas sin pantalla).
+    async function versionFw4Publicada() {
+      const r = await fetch(REPO_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('version.json (' + r.status + ')');
+      const j = await r.json();
+      return j.fw4 || null;
+    }
+    async function prepararUpd4() {
+      const b = $('btnUpd4'), msg = $('bqUpdMsg');
+      msg.textContent = '';
+      $('btnUpd4File').classList.toggle('hidden', !chOta);
+      if (!chOta) { b.disabled = true; msg.textContent = t('bq_upd_cable'); return; }
+      b.disabled = true;
+      let f4 = null;
+      try { f4 = await versionFw4Publicada(); }
+      catch (e) { msg.textContent = t('bq_upd_nover'); log('Actualizar a 4.0: ' + e.message); return; }
+      try {
+        if (!f4 || !f4.version) { msg.textContent = t('bq_upd_nopub'); return; }
+        b.textContent = t('bq_upd_btn').replace('4.0', f4.version);
+        b.disabled = false;
+        b.onclick = () => { if (confirm(t('bq_upd_conf') + ' ' + f4.version + '?')) otaDesdeRepo(f4.version); };
+      } catch (e) { msg.textContent = t('bq_upd_nover'); log('Actualizar a 4.0: ' + e.message); }
+    }
+    // Actualizar a la 4.0 desde un .bin local (antes de publicarlo, o sin internet)
+    $('btnUpd4File').addEventListener('click', () => $('upd4File').click());
+    $('upd4File').addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      if (!/^firmware_v4\./i.test(f.name) && !confirm(t('bq_upd_conf_f') + ' "' + f.name + '"? (no parece un firmware 4.x)')) return;
+      if (/^firmware_v4\./i.test(f.name) && !confirm(t('bq_upd_conf_f') + ' "' + f.name + '"?')) return;
+      otaActualizar(f);
+    });
     async function buscarActualizaciones() {
       const box = $('updateInfo');
       box.textContent = t('buscar_box');
@@ -1744,7 +1797,7 @@
         const remoto = await r.json();
         box.innerHTML = '';
         box.appendChild(bloqueUpd('Web', WEB_VERSION, remoto.web));
-        box.appendChild(bloqueUpd('FW',  cfg.VERSION, remoto.fw));   // cfg.VERSION viene de GETCFG (solo con BT)
+        box.appendChild(bloqueUpd('FW',  cfg.VERSION, remoto.fw4 || remoto.fw));   // 4.0.9: la línea 4 usa "fw4"; cfg.VERSION viene de GETCFG (solo con BT)
       } catch (e) {
         box.textContent = t('buscar_nocheck') + e.message;
       }
@@ -1823,9 +1876,17 @@
       if (esFw4() && !cfg.MOD) { $('eeArmado').textContent = 'E4 · SIN MOD'; $('eeArmado').style.color = 'var(--warn)'; }
       // Web 4.0: SOLO firmware 4.0+ y placa CON pantalla. Si no, se bloquea todo (panel, estado, config).
       const motivos = [];
-      if (cfg.VERSION && !esFw4()) motivos.push(t('bq_fw').replace('{v}', escHtml(cfg.VERSION)));
-      if (cfg.LCD !== undefined && cfg.LCD !== '1') motivos.push(t('bq_lcd'));
+      // Web 4.0.9: con PANTALLA y firmware 3.x NO se saca afuera: se ofrece pasarla a la 4.0 (OTA).
+      const sinLcd = (cfg.LCD !== undefined && cfg.LCD !== '1');
+      const puedeUpd4 = !!cfg.VERSION && !esFw4() && !sinLcd;
+      if (cfg.VERSION && !esFw4()) motivos.push(t(puedeUpd4 ? 'bq_fw_upd' : 'bq_fw').replace('{v}', escHtml(cfg.VERSION)));
+      if (sinLcd) motivos.push(t('bq_lcd'));
       placaBloqueada = conectadoBT && motivos.length > 0;
+      $('bqTitNo').classList.toggle('hidden', puedeUpd4);
+      $('bqTitUpd').classList.toggle('hidden', !puedeUpd4);
+      $('bloqUpd').classList.toggle('hidden', !(placaBloqueada && puedeUpd4));
+      $('bqHintRow').classList.toggle('hidden', puedeUpd4);
+      if (placaBloqueada && puedeUpd4) prepararUpd4();
       $('bloqTxt').innerHTML = motivos.join('<br>');
       $('bloqBan').classList.toggle('hidden', !placaBloqueada);
       if (placaBloqueada) { $('panel').classList.add('hidden'); $('estadoEquipo').classList.add('hidden'); $('fwModo').classList.add('hidden'); log('Placa bloqueada para la web 4.0: ' + motivos.join(' / ').replace(/<[^>]+>/g, '')); }

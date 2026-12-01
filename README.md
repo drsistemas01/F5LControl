@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Firmware-4.0.4-blue">
-  <img src="https://img.shields.io/badge/Web-4.0.8-blue">
+  <img src="https://img.shields.io/badge/Web-4.0.10-blue">
   <img src="https://img.shields.io/badge/Plataforma-ESP32--C3-orange">
   <img src="https://img.shields.io/badge/Categor%C3%ADas-F5L%20%C2%B7%20F5J%20%C2%B7%20mods-lightgrey">
   <img src="https://img.shields.io/badge/Licencia-libre%20y%20gratuita-brightgreen">
@@ -139,14 +139,15 @@ Este repositorio público contiene todo lo necesario para instalar y utilizar **
 >
 > | Tu placa | Firmware | Web |
 > |---|:---:|:---:|
-> | 🖥️ **Con pantalla OLED** | **`4.0.4`** | **`4.0.8`** |
+> | 🖥️ **Con pantalla OLED** | **`4.0.4`** | **`4.0.10`** |
 > | ⬛ **Sin pantalla** | **`3.1.15`** (última para placas sin pantalla) | **`3.1.27`** |
 >
+> - Una placa **con pantalla** y firmware 3.x: al conectarla, la web 4.0 ofrece **actualizarla a la 4.0** por Bluetooth.
 > - Una placa **sin pantalla** que se actualice a la 4.0 **no vuela**: queda en Bluetooth con el error **E5 · SIN LCD**. Las placas sin pantalla tienen que quedarse en la **3.1.15**, que sigue disponible.
 > - **Firmware 4.0 y Web 4.0 van juntos:** la web 4.0 solo funciona con firmware 4.0. Con firmware 3.1.15 hay que usar la web 3.1.27.
 
 **VERSION FW:** `4.0.4`  
-**VERSION WEB:** `4.0.8`
+**VERSION WEB:** `4.0.10`
 
 **Historial de cambios**
 - [Historial de cambios del firmware](docs/history_FW.md)

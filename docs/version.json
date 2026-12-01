@@ -7,10 +7,17 @@
     "notas": "Pantallas mas claras: vuelo NULO con los colores invertidos en el resultado; sin rearranque, la pantalla de arranque con los colores invertidos; letras de F5L mas separadas. Incluye lo de la 3.1.11-3.1.13: resultado sin zoom, entrada PWM invertida opcional y rearranque configurable."
   },
   "web": {
-    "version": "4.0.8",
+    "version": "4.0.10",
     "tipo": "mejora",
     "urgencia": "recomendada",
     "fecha": "2026-11-30",
-    "notas": "Nueva web F5X Control 4.0: categorias por archivo mod (F5L, F5L TRAINING, F5J), corte exacto en el grafico, F5J ALT, nuevo logo. SOLO para placas con pantalla y firmware 4.0. Placas 3.x o sin pantalla: seguir con la web 3.1.27 (enlace en el cartel de la web)."
+    "notas": "Nueva web F5X Control 4.0: categorias por archivo mod (F5L, F5L TRAINING, F5J), corte exacto en el grafico, F5J ALT, nuevo logo. Para placas con pantalla: si tienen firmware 3.x, la web ofrece pasarlas a la 4.0. Placas sin pantalla: seguir con la web 3.1.27 (enlace en el cartel de la web)."
+  },
+  "fw4": {
+    "version": "4.0.4",
+    "tipo": "mejora",
+    "urgencia": "recomendada",
+    "fecha": "2026-11-30",
+    "notas": "F5X Control 4.0 (solo placas CON pantalla): categorias por archivo mod (F5L, F5L TRAINING, F5J), corte exacto, F5J ALT = altura maxima hasta 10 s despues del corte, pantalla de arranque nueva. Al pasar de 3.x a 4.0 la placa queda sin categoria (E4): cargarle el mod desde la web. Los vuelos se conservan."
   }
 }

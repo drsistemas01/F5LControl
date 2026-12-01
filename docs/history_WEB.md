@@ -8,6 +8,8 @@
 
 | Versión | Tipo | Cambio |
 |:---:|:---:|---|
+| **4.0.10** | 🔧 | En el cartel "Esta placa se puede pasar a la 4.0" se agregó **📂 Desde un archivo .bin…**, para actualizar con un firmware que tengas en la PC (sirve antes de que esté publicado o sin internet). Si la 4.0 todavía no está publicada, el cartel lo dice claro. |
+| **4.0.9** | ✨ | **Pasar de la 3 a la 4 desde la web.** Si conectás una placa **con pantalla** que todavía tiene firmware 3.x, la web ya no te saca: te ofrece el botón **"⬆️ Actualizar el firmware a la 4.0"** y la actualiza por Bluetooth. Después de actualizar, la placa queda sin categoría (E4): se le carga el mod. Los vuelos guardados se conservan. Las placas **sin pantalla** siguen con el enlace a la web 3.1.27. |
 | **4.0.8** | 🚀 | **La web 4 (F5X Control) pasa a ser la web publicada.** Solo funciona con placas con pantalla y firmware 4.0. Si conectás una placa con firmware 3.x o sin pantalla, el cartel trae un enlace para abrir la **web 3.1.27**, que queda guardada en el repositorio. |
 | **4.0.7** | 🔧 | **El sombreado del motor termina justo en el corte.** Con muestreo de 1 s, el violeta del motor seguía hasta la muestra siguiente (hasta 1 s después del corte). Ahora la curva y el sombreado pasan por el **punto exacto del corte** y el planeo arranca ahí. En la imagen copiada, el recuadro de la altura de corte se rotula corto (**"F5J ALT"**) para que no se corte el texto. |
 | **4.0.6** | 🎨 | **Logo definitivo de F5X Control** (sin el ícono de Bluetooth/OTA), en la portada y arriba al conectar, en modo claro y oscuro. |
