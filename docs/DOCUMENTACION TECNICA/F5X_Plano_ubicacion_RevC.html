@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>F5X Plano de ubicación Rev. C</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; }
+  .page { width: 190mm; }
+  h1 { font-size: 14pt; margin: 0 0 1.5mm; }
+  p, li { font-size: 8.3pt; line-height: 1.3; margin: 0 0 1mm; }
+  ul { margin: 0 0 1.5mm; padding-left: 4.5mm; }
+  .row { display: flex; gap: 5mm; align-items: flex-start; }
+  .side { flex: 1; }
+  .box { border: 0.3mm solid #000; padding: 2mm; margin-bottom: 2.5mm; }
+  .cap { font-size: 7.5pt; text-align: center; margin-top: 1mm; }
+  .sw { display: inline-block; width: 3mm; height: 3mm; border: 0.2mm solid #000; vertical-align: middle; margin-right: 1mm; }
+  svg { display: block; }
+  @media screen { body { background: #ccc; padding: 8mm; } .page { background: #fff; padding: 6mm; width: 202mm; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>F5X Control · Plano de ubicación Rev. C (v2, 31 mm)</h1>
+  <p><b>Placa 20,5 × 31 mm</b> · vista desde arriba (lado del módulo, USB hacia arriba en el dibujo) · el módulo cubre los primeros 25 mm · la placa sobresale <b>6 mm</b> hacia el lado de los botones. Imprimir en A4 al <b>100 %</b>; verificar la regla de 10 mm.</p>
+
+  <div class="row">
+    <div>
+      <div id="f1"></div>
+      <div class="cap"><b>Escala 1:1</b><br>para apoyar el módulo encima</div>
+      <div id="ruler" style="margin-top:3mm"></div>
+    </div>
+    <div>
+      <div id="f2"></div>
+      <div class="cap"><b>Ampliado 3,6:1</b> (solo para leer)</div>
+    </div>
+    <div class="side">
+      <div class="box">
+        <p><b>Bloques</b></p>
+        <p><span class="sw" style="background:#f6c48e"></span>Fuente (U1, L1, C1–C3, R1, R2, FB1, U2, C4, C12)</p>
+        <p><span class="sw" style="background:#9cc8f0"></span>Entrada receptor (U4, R5, R6, C10, C11)</p>
+        <p><span class="sw" style="background:#cdb4ee"></span>Salida ESC (R7, R8)</p>
+        <p><span class="sw" style="background:#9be0a4"></span>BMP581 y sus capacitores</p>
+        <p><span class="sw" style="background:#f3a3a3"></span>Zumbador (U5, Q1, D1, BZ1…)</p>
+        <p><span class="sw" style="background:#fff;border:0.3mm dashed #b07a00"></span>Pads de cables J3 / J4 — <b>cara de abajo</b></p>
+        <p><span class="sw" style="background:repeating-linear-gradient(45deg,#fff,#fff 1px,#999 1px,#999 2px)"></span>Antena: sin cobre en ninguna capa</p>
+        <p><span class="sw" style="background:repeating-linear-gradient(-45deg,#fff,#fff 1px,#e08a8a 1px,#e08a8a 2px)"></span>Detrás del OLED (micro, calor): libre</p>
+      </div>
+      <div class="box">
+        <p><b>Criterios</b></p>
+        <ul>
+          <li><b>Fuente completa en la zona del USB</b>, lejos del micro. U2 pegado al pin 5V.</li>
+          <li><b>Detrás del OLED</b> (donde está el micro que calienta) <b>no va nada</b> arriba.</li>
+          <li><b>U4</b> junto a GPIO1 y <b>R7/R8</b> junto a GPIO0 (lado izquierdo, debajo del micro).</li>
+          <li><b>U5 y sus capacitores</b> a la derecha, cerca de GPIO7; <b>Q1</b> abajo a la izquierda, cerca del zumbador.</li>
+          <li><b>BMP581 y zumbador arriba y expuestos</b> en la parte que sobresale, en esquinas opuestas (el zumbador no le sopla al sensor). El BMP queda a ~25 mm de la fuente.</li>
+          <li><b>Pads de cables en la cara de abajo</b> (cobre solo, no se ensamblan): por eso la placa baja de 36 a 31 mm. Dos filas de 3 (J4 = ESC, J3 = receptor), pads de 2,0 × 2,4 mm; los − del mismo lado.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <p><b>A verificar</b></p>
+        <ul>
+          <li>Que el USB-C no tenga patas o carcasa que bajen por debajo del módulo encima de L1 y C12 (son las piezas más altas de la fuente).</li>
+          <li>Posición exacta de la antena (marcada aprox. entre los botones).</li>
+          <li>Ubicación de TP1–TP8 (se definen en el CAD).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const W = 20.5, H = 31, MH = 25, PITCH = 2.54, Y0 = 2.42, XL = 1.36, XR = 19.14;
+const C = { pw: '#f6c48e', rx: '#9cc8f0', esc: '#cdb4ee', bmp: '#9be0a4', bz: '#f3a3a3' };
+// [ref, x, y, w, h, bloque]  (cuerpo + pads aproximados, en mm) — cara de arriba
+const P = [
+  // Fuente: zona USB
+  ['U2', 2.7, 0.8, 2.2, 2.4, 'pw'], ['C2', 5.4, 1.0, 0.6, 1.1, 'pw'], ['U1', 6.4, 1.0, 2.2, 2.2, 'pw'],
+  ['L1', 9.3, 0.6, 3.2, 3.2, 'pw'], ['C3', 13.2, 0.8, 1.4, 2.2, 'pw'],
+  ['C4', 2.7, 3.8, 1.8, 1.0, 'pw'], ['FB1', 2.7, 5.3, 2.2, 1.4, 'pw'],
+  ['R1', 6.4, 3.8, 1.1, 0.6, 'pw'], ['R2', 6.4, 4.8, 1.1, 0.6, 'pw'],
+  ['C1', 8.1, 4.1, 3.4, 1.8, 'pw'], ['C12', 12.1, 4.0, 3.6, 2.8, 'pw'],
+  // Entrada receptor + ESC: izquierda, junto a G1 / G0
+  ['C11', 2.9, 16.0, 1.1, 0.6, 'rx'], ['U4', 2.7, 16.9, 2.2, 2.4, 'rx'],
+  ['R5', 5.2, 16.9, 0.6, 1.1, 'rx'], ['C10', 5.2, 18.2, 0.6, 1.1, 'rx'], ['R6', 4.0, 15.0, 1.1, 0.6, 'rx'],
+  ['R7', 2.9, 19.8, 1.1, 0.6, 'esc'], ['R8', 2.9, 20.7, 1.1, 0.6, 'esc'],
+  // Zumbador: U5 a la derecha (GPIO7), Q1 abajo a la izquierda, BZ1 + D1 en la extensión
+  ['C7', 15.5, 8.0, 1.0, 1.8, 'bz'], ['U5', 14.9, 10.2, 3.0, 2.8, 'bz'], ['C9', 16.0, 13.4, 1.1, 0.6, 'bz'],
+  ['C8', 15.4, 14.4, 2.2, 1.4, 'bz'],
+  ['R9', 4.3, 19.8, 1.1, 0.6, 'bz'], ['R10', 4.3, 20.7, 1.1, 0.6, 'bz'], ['Q1', 2.8, 21.7, 2.9, 2.6, 'bz'],
+  ['BZ1', 0.6, 25.9, 4.0, 4.0, 'bz'], ['D1', 4.9, 26.2, 1.3, 2.6, 'bz'],
+  // BMP581: extensión, esquina derecha
+  ['U3', 16.6, 26.0, 2.4, 2.4, 'bmp'], ['C5', 15.0, 26.1, 1.1, 0.6, 'bmp'], ['C6', 15.0, 27.1, 1.1, 0.6, 'bmp'],
+  ['R3', 15.0, 28.3, 1.1, 0.6, 'bmp'], ['R4', 16.6, 28.9, 1.1, 0.6, 'bmp']
+];
+// pads de cables en la CARA DE ABAJO: [nombre, xc]
+// dos filas de 3 pads (2,0 × 2,4 mm) dentro de la zona del micro: [nombre, xc, y]
+const PADS = [['J4 S', 6.6, 8.6], ['J4 +', 9.8, 8.6], ['J4 −', 13.0, 8.6],
+              ['J3 S', 6.6, 11.8], ['J3 +', 9.8, 11.8], ['J3 −', 13.0, 11.8]];
+const PW = 2.0, PH = 2.4;
+const L = ['5V', 'GND', '3V3', 'G20', 'G21', 'G2', 'G1', 'G0'], R = ['G10', 'G9', 'G8', 'G7', 'G6', 'G5', 'G4', 'G3'];
+const USED = new Set(['5V', 'GND', '3V3', 'G0', 'G1', 'G5', 'G6', 'G7']);
+
+function draw(scale, labels) {
+  const m = labels ? 4 : 1.5, vw = W + 2 * m, vh = H + 2 * m + (labels ? 2 : 0);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${vw * scale}mm" height="${vh * scale}mm" viewBox="${-m} ${-m - (labels ? 2 : 0)} ${vw} ${vh}" font-family="Arial">`;
+  s += `<defs><pattern id="h${scale}" width="0.8" height="0.8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="0.8" stroke="#999" stroke-width="0.25"/></pattern>`;
+  s += `<pattern id="t${scale}" width="0.8" height="0.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="0.8" stroke="#e08a8a" stroke-width="0.2"/></pattern></defs>`;
+  // placa
+  s += `<rect x="0" y="0" width="${W}" height="${H}" rx="0.8" fill="#f2f7ee" stroke="#000" stroke-width="0.15"/>`;
+  // zona del micro (detrás del OLED) y zona de antena
+  s += `<rect x="5" y="7.3" width="9.6" height="8.6" fill="url(#t${scale})" stroke="#e08a8a" stroke-width="0.08"/>`;
+  s += `<rect x="6.6" y="21" width="7.9" height="8" fill="url(#h${scale})" stroke="#999" stroke-width="0.08"/>`;
+  // pads de cables (cara de abajo, línea de trazos)
+  for (const [n, xc, py] of PADS) {
+    s += `<rect x="${xc - PW / 2}" y="${py}" width="${PW}" height="${PH}" rx="0.3" fill="#fff8e0" stroke="#b07a00" stroke-width="0.12" stroke-dasharray="0.4 0.25"/>`;
+    if (labels) s += `<text x="${xc}" y="${py + PH / 2 + 0.25}" font-size="0.65" text-anchor="middle" fill="#7a5500">${n}</text>`;
+  }
+  if (labels) {
+    s += `<text x="9.8" y="8.1" font-size="0.65" text-anchor="middle" fill="#b04040">detrás del OLED: micro (calor)</text>`;
+    s += `<text x="9.8" y="15.4" font-size="0.6" text-anchor="middle" fill="#7a5500">pads de cables · cara de ABAJO</text>`;
+    s += `<text x="10.55" y="22.6" font-size="0.9" text-anchor="middle" fill="#555">zona antena</text>`;
+    s += `<text x="10.55" y="23.7" font-size="0.75" text-anchor="middle" fill="#555">(sin cobre)</text>`;
+  }
+  // módulo encima
+  s += `<rect x="0" y="0" width="${W}" height="${MH}" rx="0.8" fill="none" stroke="#06c" stroke-width="0.15" stroke-dasharray="0.8 0.5"/>`;
+  s += `<rect x="${W / 2 - 4.5}" y="-1.6" width="9" height="3" rx="0.8" fill="none" stroke="#06c" stroke-width="0.1" stroke-dasharray="0.5 0.4"/>`;
+  if (labels) s += `<text x="${W / 2}" y="-2.2" font-size="0.9" text-anchor="middle" fill="#06c">USB-C del módulo</text>`;
+  if (labels) s += `<text x="${W - 0.3}" y="${MH + 0.9}" font-size="0.6" text-anchor="end" fill="#06c">↑ borde del módulo</text>`;
+  // componentes
+  for (const [ref, x, y, w, h, b] of P) {
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C[b]}" stroke="#333" stroke-width="0.06"/>`;
+    if (labels) {
+      const fs = Math.min(0.75, Math.max(w, h) / (ref.length * 0.6), Math.max(w, h) * 0.8);
+      const rot = h > w * 1.4 ? ` transform="rotate(90 ${x + w / 2} ${y + h / 2})"` : '';
+      s += `<text x="${x + w / 2}" y="${y + h / 2 + fs * 0.35}" font-size="${fs}" text-anchor="middle"${rot}>${ref}</text>`;
+    }
+  }
+  // agujeros de las tiras
+  for (let i = 0; i < 8; i++) {
+    const y = Y0 + i * PITCH;
+    for (const [x, lab] of [[XL, L[i]], [XR, R[i]]]) {
+      s += `<circle cx="${x}" cy="${y}" r="0.85" fill="#d9a441" stroke="#000" stroke-width="0.06"/><circle cx="${x}" cy="${y}" r="0.5" fill="#fff"/>`;
+      if (labels) s += `<text x="${x < 10 ? x - 1.1 : x + 1.1}" y="${y + 0.3}" font-size="0.75" text-anchor="${x < 10 ? 'end' : 'start'}" font-weight="${USED.has(lab) ? 'bold' : 'normal'}" fill="${USED.has(lab) ? '#000' : '#888'}">${lab}</text>`;
+    }
+  }
+  // cotas
+  if (labels) {
+    s += `<line x1="${W + 2.2}" y1="0" x2="${W + 2.2}" y2="${H}" stroke="#000" stroke-width="0.06"/>`;
+    s += `<text x="${W + 2.6}" y="${H / 2}" font-size="0.9" transform="rotate(90 ${W + 2.6} ${H / 2})" text-anchor="middle">31,0</text>`;
+    s += `<line x1="${W + 1.2}" y1="${MH}" x2="${W + 1.2}" y2="${H}" stroke="#000" stroke-width="0.06"/>`;
+    s += `<text x="${W + 1.6}" y="${MH + 3}" font-size="0.8" transform="rotate(90 ${W + 1.6} ${MH + 3})" text-anchor="middle">6,0</text>`;
+    s += `<line x1="0" y1="${H + 1.1}" x2="${W}" y2="${H + 1.1}" stroke="#000" stroke-width="0.06"/>`;
+    s += `<text x="${W / 2}" y="${H + 2.2}" font-size="0.9" text-anchor="middle">20,5</text>`;
+    s += `<text x="${W / 2}" y="${-3.6}" font-size="1" text-anchor="middle" font-weight="bold">LADO USB</text>`;
+    s += `<text x="${W / 2}" y="${H + 3.6}" font-size="1" text-anchor="middle" font-weight="bold">LADO BOTONES</text>`;
+  }
+  return s + '</svg>';
+}
+function ruler() {
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="34mm" height="7mm" viewBox="0 0 34 7">`;
+  s += `<line x1="2" y1="2" x2="12" y2="2" stroke="#000" stroke-width="0.2"/>`;
+  for (let i = 0; i <= 10; i++) s += `<line x1="${2 + i}" y1="2" x2="${2 + i}" y2="${i % 5 ? 3 : 3.8}" stroke="#000" stroke-width="0.12"/>`;
+  s += `<text x="14" y="3.2" font-size="2.3" font-family="Arial">10 mm</text></svg>`;
+  return s;
+}
+document.getElementById('f1').innerHTML = draw(1, false);
+document.getElementById('f2').innerHTML = draw(3.6, true);
+document.getElementById('ruler').innerHTML = ruler();
+</script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>F5X Esquemático Rev. C</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; }
+  .sheet { width: 277mm; height: 190mm; page-break-after: always; break-after: page; position: relative; overflow: hidden; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  svg { display: block; }
+  .cover { padding: 6mm 8mm; border: 0.35mm solid #000; height: 190mm; }
+  .cover h1 { font-size: 17pt; margin: 0 0 1mm; }
+  .cover h2 { font-size: 11pt; margin: 3mm 0 1.5mm; }
+  .cover p, .cover li { font-size: 8.5pt; margin: 0 0 1mm; line-height: 1.3; }
+  .cover ul { margin: 0; padding-left: 5mm; }
+  .cols { display: flex; gap: 8mm; }
+  .cols > div { flex: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.3pt; }
+  th, td { border: 0.2mm solid #555; padding: 0.6mm 1.2mm; text-align: left; vertical-align: top; }
+  th { background: #e6e6e6; }
+  @media screen { body { background: #cfcfcf; padding: 8mm; } .sheet { background: #fff; margin: 0 auto 8mm; box-shadow: 0 1mm 3mm rgba(0,0,0,.25); } }
+</style>
+</head>
+<body>
+
+<!-- ===================== HOJA 0: PORTADA + BOM ===================== -->
+<div class="sheet"><div class="cover">
+  <h1>F5X CONTROL · PLACA INTEGRADA · Esquemático Rev. C (preliminar)</h1>
+  <p>02/12/2026 · Una hoja por bloque · Valores y conexiones revisados contra hojas de datos oficiales (TI, Bosch, Nexperia/TI 74LVC, esquema del módulo ABRobot). <b>No liberado a fabricación.</b></p>
+  <div class="cols">
+    <div>
+      <h2>Índice</h2>
+      <ul>
+        <li>Hoja 0 — Portada, cambios y lista de materiales</li>
+        <li>Hoja 1 — Fuente (BEC → buck 4,512 V → diodo ideal → pin 5V del módulo)</li>
+        <li>Hoja 2 — Módulo ESP32-C3 OLED (J1/J2, asignación de pines)</li>
+        <li>Hoja 3 — Entrada del receptor (74LVC1G14 + filtro RC)</li>
+        <li>Hoja 4 — Salida al ESC</li>
+        <li>Hoja 5 — Barómetro BMP581</li>
+        <li>Hoja 6 — Zumbador (regulador 3,0 V + MOSFET)</li>
+      </ul>
+      <h2>Cambios respecto de la Rev. B</h2>
+      <ul>
+        <li>Entrada RX: PC817 → <b>74LVC1G14</b> + R5 1 kΩ + C10 1 nF + R6 100 kΩ (sigue invertida: FW <b>PWMINV = 1</b>).</li>
+        <li>Barómetro: BMP280 (discontinuado) → <b>BMP581</b>; SDO e INT a GND; se elimina JP1.</li>
+        <li>Zumbador: GPIO3 → <b>GPIO7</b>; C7 1 → 2,2 µF; D1 SS14 → Schottky SOD-323.</li>
+        <li>Fuente: C1 en 1206; R1/R2 al 1 %; PG a GND; L1 Isat ≥ 1,5 A; ferrita FB1 + C12 bulk.</li>
+        <li>ESC: R7 0 Ω → 330 Ω.</li>
+        <li>Notas: BEC directo al receptor (máx. 8,4 V); no conectar USB con el motor armado.</li>
+      </ul>
+      <h2>Configuración de firmware para esta placa</h2>
+      <p>PINPWMIN = 1 · PINESCOUT = 0 · PWMINV = 1 · zumbador en GPIO7 (sacar GPIO7 de la lista blanca de pines). Barómetro detectado en 0x46 (la web lo muestra como "BMP580").</p>
+      <h2>Leyenda</h2>
+      <p>● unión · cruce sin punto = sin conexión · × pin sin conectar · DNP = previsto, no montar · Las netas con el mismo nombre están unidas entre hojas.</p>
+    </div>
+    <div>
+      <h2>Lista de materiales (BOM preliminar)</h2>
+      <table>
+        <tr><th>Ref</th><th>Valor / parte</th><th>Encaps.</th><th>Hoja</th></tr>
+        <tr><td>U1</td><td>TPS62160DSGR buck 3–17 V / 1 A</td><td>WSON-8 2×2</td><td>1</td></tr>
+        <tr><td>L1</td><td>3,3 µH blindada, Isat ≥ 1,5 A, DCR ≤ 0,1 Ω</td><td>3×3 mm</td><td>1</td></tr>
+        <tr><td>C1</td><td>10 µF 25 V X5R/X7R</td><td>1206</td><td>1</td></tr>
+        <tr><td>C2</td><td>100 nF 25 V X7R</td><td>0402</td><td>1</td></tr>
+        <tr><td>C3</td><td>22 µF 10 V X5R/X7R</td><td>0805</td><td>1</td></tr>
+        <tr><td>R1 / R2</td><td>464 kΩ / 100 kΩ 1 %</td><td>0402</td><td>1</td></tr>
+        <tr><td>FB1</td><td>Ferrita 600 Ω @ 100 MHz, ≥ 2 A</td><td>0805</td><td>1</td></tr>
+        <tr><td>C12</td><td>100 µF 16 V (tantalio polímero o electrolítico)</td><td>a definir</td><td>1</td></tr>
+        <tr><td>U2</td><td>LM66100DCKR diodo ideal 1,5 A</td><td>SC-70-6</td><td>1</td></tr>
+        <tr><td>C4</td><td>4,7 µF 10 V</td><td>0603</td><td>1</td></tr>
+        <tr><td>U3</td><td>BMP581 (JLCPCB C5362283)</td><td>LGA-10 2×2</td><td>5</td></tr>
+        <tr><td>C5 / C6</td><td>100 nF 10 V</td><td>0402</td><td>5</td></tr>
+        <tr><td>R3 / R4</td><td>4,7 kΩ — DNP</td><td>0402</td><td>5</td></tr>
+        <tr><td>U4</td><td>74LVC1G14 (SN74LVC1G14DCKR / 74LVC1G14GW)</td><td>SOT-353</td><td>3</td></tr>
+        <tr><td>R5 / R6</td><td>1 kΩ 1 % / 100 kΩ</td><td>0402</td><td>3</td></tr>
+        <tr><td>C10 / C11</td><td>1 nF C0G 50 V / 100 nF</td><td>0402</td><td>3</td></tr>
+        <tr><td>R7 / R8</td><td>330 Ω / 100 kΩ</td><td>0402</td><td>4</td></tr>
+        <tr><td>U5</td><td>TLV75530PDBVR LDO 3,0 V 500 mA</td><td>SOT-23-5</td><td>6</td></tr>
+        <tr><td>C7 / C8 / C9</td><td>2,2 µF 10 V / 10 µF 6,3 V / 100 nF</td><td>0603/0603/0402</td><td>6</td></tr>
+        <tr><td>BZ1</td><td>KLJ-4020 magnético 3 V 4 kHz</td><td>SMD 4×4</td><td>6</td></tr>
+        <tr><td>D1</td><td>Schottky (p. ej. B5819WS)</td><td>SOD-323</td><td>6</td></tr>
+        <tr><td>Q1</td><td>AO3400A N-MOSFET</td><td>SOT-23</td><td>6</td></tr>
+        <tr><td>R9 / R10</td><td>100 Ω / 100 kΩ</td><td>0402</td><td>6</td></tr>
+        <tr><td>J1 / J2</td><td>Tiras 1×8 paso 2,54 al módulo</td><td>THT</td><td>2</td></tr>
+        <tr><td>J3 / J4</td><td>Pads para soldar cable S/+/−</td><td>pads</td><td>1,3,4</td></tr>
+        <tr><td>TP1–TP8</td><td>Puntos de prueba</td><td>pad Ø1 mm</td><td>—</td></tr>
+      </table>
+    </div>
+  </div>
+</div></div>
+
+<div class="sheet" id="s1"></div>
+<div class="sheet" id="s2"></div>
+<div class="sheet" id="s3"></div>
+<div class="sheet" id="s4"></div>
+<div class="sheet" id="s5"></div>
+<div class="sheet" id="s6"></div>
+
+<script>
+// ====================== Librería de símbolos (unidades: mm) ======================
+const SW = 0.25;
+const NET = '#0b3d91';
+function L(pts, w) { return `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#000" stroke-width="${w || SW}" stroke-linejoin="round"/>`; }
+function T(x, y, t, o = {}) {
+  const a = o.a || 'start', s = o.s || 2.5, w = o.w || 'normal', f = o.f || '#000';
+  return `<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" font-weight="${w}" fill="${f}">${t}</text>`;
+}
+function dot(x, y) { return `<circle cx="${x}" cy="${y}" r="0.75" fill="#000"/>`; }
+function gnd(x, y) { return L([[x, y], [x, y + 2]]) + L([[x - 3, y + 2], [x + 3, y + 2]]) + L([[x - 2, y + 3], [x + 2, y + 3]]) + L([[x - 1, y + 4], [x + 1, y + 4]]); }
+function rail(x, y, name) { return L([[x, y], [x, y - 2]]) + L([[x - 3, y - 2], [x + 3, y - 2]]) + T(x, y - 3.2, name, { a: 'middle', w: 'bold', s: 2.4 }); }
+function nc(x, y) { return L([[x - 1.2, y - 1.2], [x + 1.2, y + 1.2]]) + L([[x - 1.2, y + 1.2], [x + 1.2, y - 1.2]]); }
+function net(x, y, t, a) { return T(x, y + 0.9, t, { a: a || 'start', w: 'bold', s: 2.4, f: NET }); }
+function tp(x, y, name) { return L([[x, y], [x, y - 3]]) + `<circle cx="${x}" cy="${y - 4}" r="1" fill="#fff" stroke="#000" stroke-width="${SW}"/>` + T(x + 1.8, y - 3.3, name, { s: 2.2 }); }
+function resV(x, y, ref, val, o = {}) {
+  const fill = o.dnp ? '#fff' : '#fff';
+  let s = L([[x, y], [x, y + 4]]) + `<rect x="${x - 1.3}" y="${y + 4}" width="2.6" height="6" fill="${fill}" stroke="#000" stroke-width="${SW}" ${o.dnp ? 'stroke-dasharray="0.6 0.4"' : ''}/>` + L([[x, y + 10], [x, y + 14]]);
+  s += T(x + 2.4, y + 6.3, ref, { w: 'bold', s: 2.3 }) + T(x + 2.4, y + 9.3, val, { s: 2.2 });
+  if (o.dnp) s += T(x + 2.4, y + 12.3, 'DNP', { s: 2.2, w: 'bold', f: '#b00' });
+  return s;
+}
+function resH(x, y, ref, val, o = {}) {
+  return L([[x, y], [x + 4, y]]) + `<rect x="${x + 4}" y="${y - 1.3}" width="6" height="2.6" fill="${o.fill || '#fff'}" stroke="#000" stroke-width="${SW}"/>` + L([[x + 10, y], [x + 14, y]]) +
+    T(x + 7, y - 2.4, ref, { a: 'middle', w: 'bold', s: 2.3 }) + T(x + 7, y + 4.4, val, { a: 'middle', s: 2.2 });
+}
+function capV(x, y, ref, val, o = {}) {
+  let s = L([[x, y], [x, y + 5.3]]) + L([[x - 2.5, y + 5.3], [x + 2.5, y + 5.3]], 0.35) + L([[x - 2.5, y + 6.7], [x + 2.5, y + 6.7]], 0.35) + L([[x, y + 6.7], [x, y + 12]]);
+  if (o.pol) s += T(x - 3.6, y + 4.6, '+', { s: 2.4, w: 'bold' });
+  if (o.left) s += T(x - 3.4, y + 5.2, ref, { a: 'end', w: 'bold', s: 2.3 }) + T(x - 3.4, y + 8.4, val, { a: 'end', s: 2.2 });
+  else s += T(x + 3.4, y + 5.2, ref, { w: 'bold', s: 2.3 }) + T(x + 3.4, y + 8.4, val, { s: 2.2 });
+  return s;
+}
+function ind(x, y, ref, val) {
+  let d = `M${x},${y} h2`;
+  for (let i = 0; i < 4; i++) d += ' a1.25,1.25 0 0 1 2.5,0';
+  d += ' h2';
+  return `<path d="${d}" fill="none" stroke="#000" stroke-width="${SW}"/>` + T(x + 7, y - 2.6, ref, { a: 'middle', w: 'bold', s: 2.3 }) + T(x + 7, y + 3.6, val, { a: 'middle', s: 2.2 });
+}
+function diodeV(x, y, ref, val) {
+  return L([[x, y], [x, y + 4.5]]) + L([[x - 2.2, y + 4.5], [x + 2.2, y + 4.5]], 0.35) +
+    `<polygon points="${x},${y + 4.5} ${x - 2.2},${y + 8} ${x + 2.2},${y + 8}" fill="none" stroke="#000" stroke-width="${SW}"/>` + L([[x, y + 8], [x, y + 12]]) +
+    T(x + 3.2, y + 5, ref, { w: 'bold', s: 2.3 }) + T(x + 3.2, y + 8.2, val, { s: 2.2 }) + T(x - 3, y + 3.6, 'K', { a: 'end', s: 1.8 }) + T(x - 3, y + 9.6, 'A', { a: 'end', s: 1.8 });
+}
+function buzzer(x, y, ref, val) {
+  return L([[x, y], [x, y + 2]]) + `<circle cx="${x}" cy="${y + 6}" r="4" fill="#fff" stroke="#000" stroke-width="${SW}"/>` +
+    `<path d="M${x - 1.6},${y + 4.4} h1.6 l1.6,-1.6 v6.4 l-1.6,-1.6 h-1.6 z" fill="none" stroke="#000" stroke-width="0.18"/>` +
+    L([[x, y + 10], [x, y + 14]]) + T(x - 1.6, y + 1.6, '+', { a: 'end', s: 2.4, w: 'bold' }) +
+    T(x - 5.2, y + 5.6, ref, { a: 'end', w: 'bold', s: 2.3 }) + T(x - 5.2, y + 8.8, val, { a: 'end', s: 2.2 });
+}
+// Bloque tipo IC. pins: {n, name, side:'L'|'R'|'T'|'B', o}
+function ic(x, y, w, h, ref, name, pins, o = {}) {
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f7f7f7" stroke="#000" stroke-width="0.3"/>`;
+  if (!o.noTitle) s += T(x + w / 2, (o.ty || (y + h / 2)) - 0.5, ref, { a: 'middle', w: 'bold', s: 2.8 }) + T(x + w / 2, (o.ty || (y + h / 2)) + 3, name, { a: 'middle', s: 2.2 });
+  const P = {};
+  for (const p of pins) {
+    if (p.side === 'L') { const py = y + p.o; s += L([[x - 4, py], [x, py]]) + T(x + 1.2, py + 0.8, p.name, { s: 2.1 }) + T(x - 2, py - 0.7, p.n, { a: 'middle', s: 1.8, f: '#444' }); P[p.n] = [x - 4, py]; }
+    if (p.side === 'R') { const py = y + p.o, px = x + w; s += L([[px, py], [px + 4, py]]) + T(px - 1.2, py + 0.8, p.name, { a: 'end', s: 2.1 }) + T(px + 2, py - 0.7, p.n, { a: 'middle', s: 1.8, f: '#444' }); P[p.n] = [px + 4, py]; }
+    if (p.side === 'T') { const px = x + p.o; s += L([[px, y - 4], [px, y]]) + T(px, y + 3, p.name, { a: 'middle', s: 2.1 }) + T(px + 0.9, y - 2.2, p.n, { s: 1.8, f: '#444' }); P[p.n] = [px, y - 4]; }
+    if (p.side === 'B') { const px = x + p.o, py = y + h; s += L([[px, py], [px, py + 4]]) + T(px, py - 1.4, p.name, { a: 'middle', s: 2.1 }) + T(px + 0.9, py + 2.6, p.n, { s: 1.8, f: '#444' }); P[p.n] = [px, py + 4]; }
+  }
+  return { s, P };
+}
+function notes(x, y, title, lines, w) {
+  let s = T(x, y, title, { w: 'bold', s: 2.8 });
+  lines.forEach((l, i) => { s += T(x, y + 4.6 + i * 3.9, '• ' + l, { s: 2.35 }); });
+  return s;
+}
+function frame(n, title) {
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="277mm" height="190mm" viewBox="0 0 277 190" font-family="Arial, Helvetica, sans-serif">`;
+  s += `<rect x="0.5" y="0.5" width="276" height="189" fill="#fff" stroke="#000" stroke-width="0.4"/>`;
+  s += `<rect x="187" y="171" width="89.5" height="18.5" fill="#fff" stroke="#000" stroke-width="0.3"/>`;
+  s += T(189, 175.2, 'F5X CONTROL · PLACA INTEGRADA · Rev. C (preliminar)', { s: 2.2 });
+  s += T(189, 181.4, title, { s: 3.6, w: 'bold' });
+  s += T(189, 187.2, '02/12/2026 · No liberado a fabricación', { s: 2.1 });
+  s += T(274, 187.2, `Hoja ${n} / 6`, { a: 'end', s: 2.6, w: 'bold' });
+  s += T(6, 8, title.toUpperCase(), { s: 4, w: 'bold' });
+  return s;
+}
+function put(id, body) { document.getElementById(id).innerHTML = body + '</svg>'; }
+
+// ====================== HOJA 1: FUENTE ======================
+(function () {
+  let s = frame(1, 'Fuente de alimentación');
+  // J4 ESC/BEC
+  const J4 = ic(12, 22, 16, 26, 'J4', 'ESC / BEC', [{ n: 2, name: '+', side: 'R', o: 12 }, { n: 1, name: 'S', side: 'R', o: 18 }, { n: 3, name: '−', side: 'R', o: 24 }], { ty: 29 });
+  s += J4.s;
+  s += L([[32, 34], [140, 34]]);                                     // BEC_RAW hasta VIN (pasa por FB1)
+  s += L([[32, 40], [36, 40]]) + net(37, 40, 'ESC_SIG → hoja 4');
+  s += L([[32, 46], [40, 46]]) + gnd(40, 46);
+  s += T(35, 31.5, 'BEC_RAW (5–8,4 V)', { w: 'bold', s: 2.4, f: NET });
+  // J3 receptor (solo potencia en esta hoja)
+  const J3 = ic(12, 62, 16, 26, 'J3', 'RECEPTOR', [{ n: 2, name: '+', side: 'R', o: 8 }, { n: 1, name: 'S', side: 'R', o: 14 }, { n: 3, name: '−', side: 'R', o: 20 }], { ty: 82 });
+  s += J3.s;
+  s += L([[32, 70], [36, 70]]) + net(37, 70, 'BEC_RAW (+ receptor y servos)');
+  s += L([[32, 76], [36, 76]]) + net(37, 76, 'RX_SIG → hoja 3');
+  s += L([[32, 82], [40, 82]]) + gnd(40, 82);
+  // C12 bulk + TP1
+  s += dot(60, 34) + capV(60, 34, 'C12', '100µF 16V', { pol: true }) + gnd(60, 46);
+  s += dot(70, 34) + tp(70, 34, 'TP1');
+  // FB1 ferrita (dibujada sobre la línea)
+  s += `<rect x="80" y="31" width="14" height="6" fill="#fff" stroke="none"/>` + resH(80, 34, 'FB1', '600Ω@100MHz', { fill: '#555' });
+  s += T(96, 31.5, 'BEC_F', { w: 'bold', s: 2.2, f: NET });
+  // C1, C2
+  s += dot(104, 34) + capV(104, 34, 'C1', '10µF 25V') + gnd(104, 46);
+  s += dot(122, 34) + capV(122, 34, 'C2', '100n') + gnd(122, 46);
+  // U1 TPS62160
+  const U1 = ic(140, 23, 34, 44, 'U1', 'TPS62160DSGR', [
+    { n: 2, name: 'VIN', side: 'L', o: 11 }, { n: 3, name: 'EN', side: 'L', o: 19 },
+    { n: 7, name: 'SW', side: 'R', o: 11 }, { n: 6, name: 'VOS', side: 'R', o: 19 }, { n: 5, name: 'FB', side: 'R', o: 27 }, { n: 8, name: 'PG', side: 'R', o: 35 },
+    { n: 1, name: 'PGND', side: 'B', o: 8 }, { n: 4, name: 'AGND', side: 'B', o: 17 }, { n: 9, name: 'EP', side: 'B', o: 26 }], { ty: 52 });
+  s += U1.s;
+  s += L([[136, 42], [132, 42], [132, 34]]) + dot(132, 34);          // EN a VIN
+  s += L([[148, 71], [166, 71]]) + gnd(157, 71) + dot(157, 71);       // masas unidas bajo el EP
+  // salida
+  s += L([[178, 34], [182, 34]]) + ind(182, 34, 'L1', '3,3µH Isat≥1,5A') + L([[196, 34], [246, 34]]);
+  s += L([[178, 42], [200, 42], [200, 34]]) + dot(200, 34);           // VOS
+  s += dot(212, 34) + resV(212, 34, 'R1', '464k 1%') + L([[212, 48], [212, 52]]) + resV(212, 52, 'R2', '100k 1%') + gnd(212, 66);
+  s += L([[178, 50], [212, 50]]) + dot(212, 50);                       // FB
+  s += L([[178, 58], [184, 58]]) + gnd(184, 58) + T(188, 61.2, 'PG a GND (TI)', { s: 2.1 });
+  s += dot(228, 34) + capV(228, 34, 'C3', '22µF 10V') + gnd(228, 46);
+  s += dot(240, 34) + tp(240, 34, 'TP2');
+  s += T(200, 30.8, 'V4P5 = 4,512 V', { w: 'bold', s: 2.4, f: NET }) + net(247.5, 34, 'V4P5 ↓');
+  s += T(196, 76, 'Vout = 0,8 V × (1 + R1/R2) = 0,8 × 5,64 = 4,512 V', { s: 2.3 });
+
+  // Fila 2: U2 LM66100
+  s += net(14, 110, 'V4P5') + L([[24, 110], [56, 110]]);
+  const U2 = ic(60, 101, 30, 34, 'U2', 'LM66100DCKR', [
+    { n: 1, name: 'VIN', side: 'L', o: 9 }, { n: 6, name: 'VOUT', side: 'R', o: 9 }, { n: 3, name: 'CE', side: 'R', o: 17 }, { n: 5, name: 'ST', side: 'R', o: 25 },
+    { n: 2, name: 'GND', side: 'B', o: 9 }, { n: 4, name: 'NC', side: 'B', o: 21 }], { ty: 120 });
+  s += U2.s;
+  s += gnd(69, 139) + nc(81, 139);
+  s += L([[94, 118], [100, 118], [100, 110]]) + dot(100, 110) + T(102, 121, 'CE a VOUT = bloqueo de retorno', { s: 2.1 });
+  s += L([[94, 126], [106, 126]]) + gnd(106, 126) + T(110, 129, 'ST a GND (TI)', { s: 2.1 });
+  s += L([[94, 110], [162, 110]]);
+  s += dot(142, 110) + capV(142, 110, 'C4', '4,7µF 10V') + gnd(142, 122);
+  s += dot(156, 110) + tp(156, 110, 'TP3');
+  s += net(163, 110, 'V_MOD → J1.1');
+  s += T(100, 106.5, 'V_MOD ≈ 4,5 V', { w: 'bold', s: 2.4, f: NET });
+
+  s += `<rect x="186" y="88" width="88" height="78" fill="none" stroke="#999" stroke-width="0.2"/>`;
+  s += notes(189, 94, 'Cálculo y verificación (TI)', [
+    'U1: VIN 3–17 V (abs. 20 V) · 1 A · 2,25 MHz.',
+    'L1 3,3 µH + C3 22 µF: combinación probada',
+    '  por TI (tabla 2); 3,3 µH recomendado con Vin bajo.',
+    'Rizado L1 con 8,4 V: ≈0,28 A → pico ≈0,75 A',
+    '  con 0,6 A de carga → Isat ≥ 1,5 A.',
+    'Con BEC 5 V: 100 % duty, Vout ≈ 4,5 V hasta',
+    '  Vin ≈ 4,85 V a 0,5 A.',
+    'V_MOD → diodo 1N5819 del módulo (−0,35 V)',
+    '  → ME6211 recibe ≈4,15 V → 3,3 V con margen.',
+    'Consumo pico total ≈0,5 A (ESP BLE + OLED +',
+    '  zumbador) → U1 de 1 A con holgura.',
+    'U2: VIN máx. 5,5 V; USB en V_MOD hasta 5,25 V OK.',
+    'R1/R2 al 1 %: U1 ya tiene ±3 % propio.'
+  ]);
+  s += notes(8, 150, 'Notas de diseño', [
+    'BEC_RAW pasa DIRECTO a J3 (+ receptor y servos): usar BEC ≤ 8,4 V. Los 12 V son margen solo para U1.',
+    'Pistas BEC_RAW y GND de servos anchas (picos 2–3 A). Retorno J3.3 → J4.3 directo; la masa de la lógica se une en un solo punto.',
+    'U1: C1 pegado a VIN/PGND; lazo SW–L1–C3–PGND mínimo; FB y VOS lejos de SW/L1; EP soldado con vías a GND (TI §11).',
+    'El pin 5V del módulo es el VBUS del USB-C (antes del 1N5819). U2 bloquea el retorno hacia U1 con USB conectado.',
+    'No conectar el USB con el motor armado.'
+  ]);
+  put('s1', s);
+})();
+
+// ====================== HOJA 2: MÓDULO ======================
+(function () {
+  let s = frame(2, 'Módulo ESP32-C3 OLED');
+  const Lp = ['5V', 'GND', '3V3', 'GPIO20 (RX)', 'GPIO21 (TX)', 'GPIO2', 'GPIO1', 'GPIO0'];
+  const Rp = ['GPIO10', 'GPIO9 (BOOT)', 'GPIO8 (LED)', 'GPIO7', 'GPIO6', 'GPIO5', 'GPIO4', 'GPIO3'];
+  const pins = [];
+  Lp.forEach((n, i) => pins.push({ n: 'J1.' + (i + 1), name: n, side: 'L', o: 12 + i * 12 }));
+  Rp.forEach((n, i) => pins.push({ n: 'J2.' + (i + 1), name: n, side: 'R', o: 12 + i * 12 }));
+  const M = ic(114, 26, 56, 104, 'MOD1', '', pins, { noTitle: true });
+  s += M.s;
+  s += T(142, 21, 'MÓDULO ESP32-C3 + OLED 0,42" (ABRobot)', { a: 'middle', w: 'bold', s: 3 });
+  s += T(142, 79, 'Vista lado OLED', { a: 'middle', s: 2.2, f: '#666' }) + T(142, 82.5, 'USB arriba', { a: 'middle', s: 2.2, f: '#666' });
+  const y = i => 26 + 12 + i * 12;
+  // Izquierda
+  s += L([[110, y(0)], [100, y(0)]]) + net(99, y(0), 'V_MOD ← U2 (hoja 1)', 'end');
+  s += L([[110, y(1)], [104, y(1)]]) + gnd(104, y(1));
+  s += L([[110, y(2)], [100, y(2)]]) + dot(104, y(2)) + tp(104, y(2), 'TP4') + net(99, y(2), 'V3P3 → U3, U4 (hojas 3 y 5)', 'end');
+  s += nc(110, y(3)) + T(106, y(3) + 0.8, 'sin conexión', { a: 'end', s: 2.1, f: '#666' });
+  s += nc(110, y(4)) + T(106, y(4) + 0.8, 'sin conexión', { a: 'end', s: 2.1, f: '#666' });
+  s += nc(110, y(5)) + T(106, y(5) + 0.8, 'sin conexión (strapping, no cargar)', { a: 'end', s: 2.1, f: '#666' });
+  s += L([[110, y(6)], [100, y(6)]]) + net(99, y(6), 'RX_IN_N ← U4 (hoja 3)', 'end');
+  s += L([[110, y(7)], [100, y(7)]]) + net(99, y(7), 'ESC_PWM → R7 (hoja 4)', 'end');
+  // Derecha
+  s += nc(174, y(0)) + T(178, y(0) + 0.8, 'sin conexión', { s: 2.1, f: '#666' });
+  s += nc(174, y(1)) + T(178, y(1) + 0.8, 'sin conexión (botón BOOT del módulo)', { s: 2.1, f: '#666' });
+  s += nc(174, y(2)) + T(178, y(2) + 0.8, 'sin conexión (LED / strapping)', { s: 2.1, f: '#666' });
+  s += L([[174, y(3)], [184, y(3)]]) + net(185, y(3), 'BUZ_PWM → R9 (hoja 6)');
+  s += L([[174, y(4)], [184, y(4)]]) + net(185, y(4), 'SCL ↔ U3 (hoja 5)');
+  s += L([[174, y(5)], [184, y(5)]]) + net(185, y(5), 'SDA ↔ U3 (hoja 5)');
+  s += nc(174, y(6)) + T(178, y(6) + 0.8, 'sin conexión (ESC por defecto del FW: no usar)', { s: 2.1, f: '#666' });
+  s += nc(174, y(7)) + T(178, y(7) + 0.8, 'sin conexión (PWM-in por defecto del FW: no usar)', { s: 2.1, f: '#666' });
+  s += notes(8, 144, 'Lo que ya trae el módulo (según su esquema)', [
+    'Pin 5V = VBUS del USB-C → diodo 1N5819 → ME6211C33 (500 mA) → 3V3.',
+    'Pull-ups I²C de 4,7 kΩ en SDA (GPIO5) y SCL (GPIO6) → R3/R4 de U3 quedan DNP.',
+    'OLED SSD1306 72×40 en I²C 0x3C (GPIO5/6). LED en GPIO8. Botón BOOT en GPIO9, RST en EN.',
+    'Hileras a 17,78 mm, paso 2,54 mm, placa de 20,50 × 25,00 mm (verificar con la plantilla 1:1).',
+    'Firmware para esta placa: PINPWMIN = 1 · PINESCOUT = 0 · PWMINV = 1 · zumbador en GPIO7.'
+  ]);
+  put('s2', s);
+})();
+
+// ====================== HOJA 3: ENTRADA RECEPTOR ======================
+(function () {
+  let s = frame(3, 'Entrada del receptor');
+  s += net(40, 60, 'RX_SIG (J3.1)', 'end') + L([[41, 60], [44, 60]]);
+  s += resH(44, 60, 'R5', '1k 1%') + L([[58, 60], [100, 60]]);
+  s += dot(66, 60) + capV(66, 60, 'C10', '1nF C0G') + gnd(66, 72);
+  s += dot(88, 60) + resV(88, 60, 'R6', '100k') + gnd(88, 74);
+  const U4 = ic(104, 50, 32, 28, 'U4', '74LVC1G14', [
+    { n: 2, name: 'A', side: 'L', o: 10 }, { n: 1, name: 'NC', side: 'L', o: 20 },
+    { n: 5, name: 'VCC', side: 'T', o: 16 }, { n: 3, name: 'GND', side: 'B', o: 16 }, { n: 4, name: 'Y', side: 'R', o: 10 }], { ty: 66 });
+  s += U4.s;
+  s += nc(100, 70) + gnd(120, 82);
+  s += L([[120, 46], [120, 32]]) + rail(120, 32, 'V3P3');
+  s += L([[120, 38], [150, 38]]) + dot(120, 38) + capV(150, 38, 'C11', '100n') + gnd(150, 50);
+  s += L([[140, 60], [176, 60]]) + dot(162, 60) + tp(162, 60, 'TP7') + net(177, 60, 'RX_IN_N → GPIO1 (J1.7)');
+  // formas de onda
+  const wy = 100;
+  s += T(40, wy - 4, 'Formas de onda', { w: 'bold', s: 2.6 });
+  s += T(40, wy + 3, 'RX_SIG', { s: 2.2 }) + L([[60, wy + 4], [70, wy + 4], [70, wy - 1], [90, wy - 1], [90, wy + 4], [130, wy + 4]]);
+  s += T(40, wy + 15, 'RX_IN_N', { s: 2.2 }) + L([[60, wy + 11], [70, wy + 11], [70, wy + 16], [90, wy + 16], [90, wy + 11], [130, wy + 11]]);
+  s += T(80, wy + 22, '1–2 ms', { a: 'middle', s: 2.1 }) + T(135, wy + 2, '3,3 o 5 V', { s: 2.1 }) + T(135, wy + 14, '3,3 V invertida (FW PWMINV = 1)', { s: 2.1 });
+  s += notes(8, 140, 'Notas', [
+    'Acepta receptores de 3,3 V y de 5 V: la entrada del 74LVC tolera 5,5 V con VCC = 3,3 V y conmuta cerca de 1,6–2 V.',
+    'R5 + C10 = filtro de 1 µs contra picos; la histéresis Schmitt rechaza saltos de masa de hasta ~0,9 V (ruido de servos).',
+    'Error de ancho de pulso por el filtro: ≈ +0,5 µs (3,3 V) / +1,2 µs (5 V) sobre 1000 µs → despreciable.',
+    'R6: sin receptor la entrada queda en bajo → salida fija en alto → sin pulsos → el FW detecta pérdida de señal (failsafe).',
+    'C11 pegado al pin 5 de U4. Pista corta de J3.1 a U4; la masa de U4 va a la masa de la lógica, no al retorno de servos.'
+  ]);
+  put('s3', s);
+})();
+
+// ====================== HOJA 4: SALIDA ESC ======================
+(function () {
+  let s = frame(4, 'Salida al ESC');
+  s += net(44, 60, 'ESC_PWM ← GPIO0 (J1.8)', 'end') + L([[45, 60], [50, 60]]);
+  s += resH(50, 60, 'R7', '330 Ω') + L([[64, 60], [120, 60]]);
+  s += dot(72, 60) + resV(72, 60, 'R8', '100k') + gnd(72, 74);
+  s += dot(96, 60) + tp(96, 60, 'TP8') + T(106, 57.5, 'ESC_SIG', { w: 'bold', s: 2.4, f: NET });
+  const J4 = ic(124, 52, 18, 26, 'J4', 'ESC / BEC', [{ n: 1, name: 'S', side: 'L', o: 8 }, { n: 2, name: '+', side: 'L', o: 14 }, { n: 3, name: '−', side: 'L', o: 20 }], { ty: 59 });
+  s += J4.s;
+  s += L([[120, 66], [112, 66]]) + net(111, 66, 'BEC_RAW (hoja 1)', 'end');
+  s += L([[120, 72], [116, 72]]) + gnd(116, 72);
+  s += notes(8, 120, 'Notas', [
+    'Salida de 3,3 V a 50 Hz (LEDC) desde GPIO0; la mayoría de los ESC aceptan 3,3 V como nivel alto.',
+    'R7 (330 Ω) protege GPIO0 de cortos o picos que vengan por el cable del ESC.',
+    'R8 mantiene la señal en bajo durante el arranque o un reset (GPIO0 flotante) → el ESC no recibe pulsos.',
+    'J4 es el mismo pad de la hoja 1: + = BEC_RAW (alimenta la placa y el receptor), − = GND.',
+    'Firmware: PINESCOUT = 0. Pruebas del ESC SIEMPRE SIN HÉLICE.'
+  ]);
+  put('s4', s);
+})();
+
+// ====================== HOJA 5: BMP581 ======================
+(function () {
+  let s = frame(5, 'Barómetro BMP581');
+  const U3 = ic(116, 40, 48, 56, 'U3', 'BMP581 (LGA-10)', [
+    { n: 1, name: 'VDDIO', side: 'T', o: 12 }, { n: 10, name: 'VDD', side: 'T', o: 32 },
+    { n: 6, name: 'CSB', side: 'L', o: 12 }, { n: 5, name: 'SDO', side: 'L', o: 26 }, { n: 7, name: 'INT', side: 'L', o: 40 },
+    { n: 2, name: 'SCK', side: 'R', o: 20 }, { n: 4, name: 'SDI', side: 'R', o: 34 },
+    { n: 3, name: 'VSS', side: 'B', o: 12 }, { n: 8, name: 'VSS', side: 'B', o: 24 }, { n: 9, name: 'VSS', side: 'B', o: 36 }], { ty: 70 });
+  s += U3.s;
+  s += L([[128, 36], [128, 26]]) + L([[148, 36], [148, 26]]) + L([[96, 26], [148, 26]]) + dot(128, 26) + dot(112, 26) + rail(112, 26, 'V3P3');
+  s += L([[128, 31], [104, 31]]) + dot(128, 31) + capV(104, 31, 'C5', '100n', { left: true }) + gnd(104, 43);
+  s += L([[148, 31], [176, 31]]) + dot(148, 31) + capV(176, 31, 'C6', '100n') + gnd(176, 43);
+  s += L([[112, 52], [96, 52], [96, 26]]) + T(94, 40, 'CSB a VDDIO', { a: 'end', s: 2.1 }) + T(94, 43.2, '= modo I²C', { a: 'end', s: 2.1 });
+  s += L([[112, 66], [104, 66]]) + gnd(104, 66) + T(99, 67.5, 'SDO a GND → dirección 0x46', { a: 'end', s: 2.1 });
+  s += L([[112, 80], [104, 80]]) + gnd(104, 80) + T(99, 81.5, 'INT a GND (int_en = 0)', { a: 'end', s: 2.1 });
+  s += L([[168, 60], [214, 60]]) + net(215, 60, 'SCL ↔ GPIO6 (J2.5)');
+  s += L([[168, 74], [214, 74]]) + net(215, 74, 'SDA ↔ GPIO5 (J2.6)');
+  s += rail(190, 44, 'V3P3') + resV(190, 44, 'R3', '4,7k', { dnp: true }) + L([[190, 58], [190, 60]]) + dot(190, 60);
+  s += rail(204, 44, 'V3P3') + resV(204, 44, 'R4', '4,7k', { dnp: true }) + L([[204, 58], [204, 74]]) + dot(204, 74);
+  s += L([[128, 100], [152, 100]]) + gnd(140, 100) + dot(140, 100);
+  s += notes(8, 122, 'Notas (hoja de datos Bosch BST-BMP581-DS004, rev. 1.13)', [
+    'Conexión I²C según figura 26: 100 nF en VDDIO y en VDD, CSB a VDDIO, SDO fijo (nunca al aire), los tres VSS a GND.',
+    'R3/R4 DNP: el módulo ya trae pull-ups de 4,7 kΩ. Dejar las huellas por si hiciera falta.',
+    'INT a GND: Bosch lo recomienda si no se usa, con la interrupción deshabilitada (valor por defecto). El FW no debe habilitarla.',
+    'No hace falta la R de 10 Ω de Bosch: el 3V3 del ME6211 sube en más de 10 µs.',
+    'PCB: sin vías ni pistas debajo del sensor, sin máscara debajo (margen 20 µm), pads +25 µm por lado, ≥ 200 µm entre pads.',
+    'Ubicar lejos de U1/L1/U5 (calor) y del aire de la hélice. Agujero de ventilación libre; espuma liviana encima.',
+    'JLCPCB C5362283. El FW lo detecta en 0x46 (familia BMP5) sin cambios de código.'
+  ]);
+  put('s5', s);
+})();
+
+// ====================== HOJA 6: ZUMBADOR ======================
+(function () {
+  let s = frame(6, 'Zumbador');
+  s += net(34, 40, 'V_MOD (hoja 1)', 'end') + L([[35, 40], [56, 40]]);
+  s += dot(44, 40) + capV(44, 40, 'C7', '2,2µF 10V', { left: true }) + gnd(44, 52);
+  const U5 = ic(60, 32, 30, 26, 'U5', 'TLV75530PDBVR', [
+    { n: 1, name: 'IN', side: 'L', o: 8 }, { n: 3, name: 'EN', side: 'L', o: 18 },
+    { n: 5, name: 'OUT', side: 'R', o: 8 }, { n: 4, name: 'NC', side: 'R', o: 18 }, { n: 2, name: 'GND', side: 'B', o: 15 }], { ty: 47 });
+  s += U5.s;
+  s += L([[56, 50], [52, 50], [52, 40]]) + dot(52, 40) + nc(94, 50) + gnd(75, 62);
+  s += L([[94, 40], [158, 40]]) + T(100, 37.5, 'V_BUZ3 = 3,0 V', { w: 'bold', s: 2.4, f: NET });
+  s += dot(102, 40) + capV(102, 40, 'C8', '10µF 6,3V') + gnd(102, 52);
+  s += dot(120, 40) + capV(120, 40, 'C9', '100n') + gnd(120, 52);
+  s += dot(130, 40) + tp(130, 40, 'TP5');
+  s += dot(140, 40) + L([[140, 40], [140, 46]]) + buzzer(140, 46, 'BZ1', 'KLJ-4020') + L([[140, 60], [140, 70]]);
+  s += diodeV(158, 40, 'D1', 'B5819WS') + L([[158, 52], [158, 70], [140, 70]]) + dot(140, 70);
+  const Q1 = ic(132, 74, 16, 16, 'Q1', 'AO3400A', [{ n: 3, name: 'D', side: 'T', o: 8 }, { n: 2, name: 'S', side: 'B', o: 8 }, { n: 1, name: 'G', side: 'L', o: 8 }], { ty: 82 });
+  s += Q1.s + gnd(140, 94);
+  s += net(94, 82, 'BUZ_PWM ← GPIO7 (J2.4)', 'end') + L([[95, 82], [100, 82]]) + resH(100, 82, 'R9', '100 Ω') + L([[114, 82], [128, 82]]);
+  s += dot(98, 82) + tp(98, 82, 'TP6');
+  s += dot(122, 82) + resV(122, 82, 'R10', '100k') + gnd(122, 96);
+  s += notes(8, 122, 'Notas', [
+    'KLJ-4020: zumbador magnético de excitación externa, 2–4 V, ~100 mA, 4 kHz → se maneja con PWM de 4 kHz al 50 % desde GPIO7.',
+    'U5 da 3,0 V fijos: el volumen es igual con BEC o con USB, y los pulsos de corriente no llegan al 3V3 del ESP ni del BMP581.',
+    'TI TLV755P: C7 ≥ 1 µF con ≥ 0,47 µF efectivos (por eso 2,2 µF), C8 entre 1 y 200 µF, EN a IN si no se usa el apagado.',
+    'Disipación de U5: (4,5 − 3,0 V) × 0,1 A × 50 % ≈ 75 mW → sin problema en SOT-23-5.',
+    'D1: rueda libre para la bobina (cátodo a V_BUZ3). R10 mantiene Q1 apagado durante el arranque del ESP.',
+    'Firmware: zumbador en GPIO7 → sacar GPIO7 de la lista blanca de pines PWM/ESC.'
+  ]);
+  put('s6', s);
+})();
+</script>
+</body>
+</html>

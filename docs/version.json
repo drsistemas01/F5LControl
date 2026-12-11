@@ -1,0 +1,23 @@
+{
+  "fw": {
+    "version": "3.1.15",
+    "tipo": "mejora",
+    "urgencia": "opcional",
+    "fecha": "2026-11-10",
+    "notas": "Pantallas mas claras: vuelo NULO con los colores invertidos en el resultado; sin rearranque, la pantalla de arranque con los colores invertidos; letras de F5L mas separadas. Incluye lo de la 3.1.11-3.1.13: resultado sin zoom, entrada PWM invertida opcional y rearranque configurable."
+  },
+  "web": {
+    "version": "4.0.13",
+    "tipo": "mejora",
+    "urgencia": "recomendada",
+    "fecha": "2026-12-11",
+    "notas": "Aviso de actualizacion obligatorio: si hay web o firmware nuevos aparece un cartel con los botones para actualizar, arriba queda una franja fija y la configuracion se bloquea hasta actualizar (los vuelos se siguen viendo). Sin internet no se bloquea nada. Ahora tambien avisa de las versiones nuevas del firmware 4. El firmware se actualiza solo desde el repositorio (ya no desde un archivo .bin). El PWM de reposo al ESC (900 us), el procesador (80 MHz), la pantalla (siempre encendida) y la altura de autoencendido (10,0 m) se muestran fijos. Se saco la consola. Incluye: la web respeta la proteccion del ultimo vuelo: no ofrece borrar los vuelos protegidos, Borrar todos explica cuales quedan y avisa si algo no se pudo borrar o la placa no respondio. Incluye: Borrar todos los vuelos con cartel de confirmacion, barra de progreso y resultado con memoria libre; avisa si se corta el Bluetooth. Incluye: nueva web F5X Control 4.0: categorias por archivo mod (F5L, F5L TRAINING, F5J), corte exacto en el grafico, F5J ALT, nuevo logo. Para placas con pantalla: si tienen firmware 3.x, la web ofrece pasarlas a la 4.0. Placas sin pantalla: seguir con la web 3.1.27 (enlace en el cartel de la web)."
+  },
+  "fw4": {
+    "version": "4.0.10",
+    "tipo": "correccion",
+    "urgencia": "recomendada",
+    "fecha": "2026-12-11",
+    "notas": "Valores fijos por reglamento F5L: la senal de reposo al ESC queda siempre en 900 us, el procesador a 80 MHz, la pantalla siempre encendida y la altura de autoencendido en 10,0 m (ya no se pueden cambiar; si la placa tenia otro valor, pasa sola). Probar en banco SIN HELICE que el ESC arme y corte bien. Incluye: el ultimo vuelo nunca se borra: ni Borrar todos ni borrar a mano pueden eliminar el vuelo mas reciente ni el que dio el resultado de la pantalla, y Borrar todos ya no borra ese resultado. Con la memoria al 80 % la pantalla suma un aviso MEM nn%; al encender con la memoria al 90 % o mas, la placa borra sola los vuelos mas viejos (sin tocar los protegidos) hasta cerca del 85 % (pocos por vez, el arranque no se demora). Incluye: Sin vuelos guardados la pantalla muestra SIN VUELO (antes ---.-, que se confundia con un vuelo NULO); Borrar todos los vuelos tambien reinicia ese ultimo resultado. Incluye: la altura en la pantalla se ve con 1 decimal (ej. 87.4) y el vuelo NULO como ---.-; el ultimo vuelo guardado se conserva. Incluye: pantalla final mas simple: al aterrizar solo el numero grande de la altura (---, con colores invertidos, si el vuelo es NULO) y la placa recuerda el ultimo vuelo: al encender alterna entre ARMADO y ese numero. Incluye: borrado de todos los vuelos mas rapido (4.0.5), F5X Control 4.0 (solo placas CON pantalla): categorias por archivo mod (F5L, F5L TRAINING, F5J), corte exacto, F5J ALT = altura maxima hasta 10 s despues del corte, pantalla de arranque nueva. Al pasar de 3.x a 4.0 la placa queda sin categoria (E4): cargarle el mod desde la web. Los vuelos se conservan."
+  }
+}
