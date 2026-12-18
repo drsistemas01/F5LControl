@@ -1,0 +1,36 @@
+Download button pressed
+*************************** START ****************************
+Chip: ESP32C3
+Download mode: uart
+Start time: 20261215-16:20
+Connect baud: 115200
+Com:COM17
+connecting...
+manufacturer_id: 0x46
+device_id: 0x4016
+fs:0x200200
+address/file: 0 C:\Users\Usuario\Nextcloud\PERSONAL\HOBBIE\Aeromodelismo\F5l\LIMITADOR_JMG\ESP32_C3\F5LControl\FW\flash_download_tool\flash_download_tool\dl_temp\bin_tmp\downloadPanel1\bootloader.bin
+address/file: 32768 C:\Users\Usuario\Nextcloud\PERSONAL\HOBBIE\Aeromodelismo\F5l\LIMITADOR_JMG\ESP32_C3\F5LControl\FW\flash_download_tool\flash_download_tool\dl_temp\bin_tmp\downloadPanel1\partitions.bin
+address/file: 65536 C:\Users\Usuario\Nextcloud\PERSONAL\HOBBIE\Aeromodelismo\F5l\LIMITADOR_JMG\ESP32_C3\F5LControl\FW\flash_download_tool\flash_download_tool\dl_temp\bin_tmp\downloadPanel1\firmware_v4.0.13.bin
+Wrote 13248 bytes (9562 compressed) at 0x00000000 in 0.1 seconds (effective 784.1 kbit/s)...
+Wrote 3072 bytes (144 compressed) at 0x00008000 in 0.0 seconds (effective 2894.9 kbit/s)...
+Wrote 1271360 bytes (705493 compressed) at 0x00010000 in 4.0 seconds (effective 2531.1 kbit/s)...
+File: C:\Users\Usuario\Nextcloud\PERSONAL\HOBBIE\Aeromodelismo\F5l\LIMITADOR_JMG\ESP32_C3\F5LControl\FW\flash_download_tool\flash_download_tool\dl_temp\bin_tmp\downloadPanel1\bootloader.bin
+File  md5: 61d9b0780b16a25647aad77cdab6df21
+Flash md5: 61d9b0780b16a25647aad77cdab6df21
+Hash of data verified.
+File: C:\Users\Usuario\Nextcloud\PERSONAL\HOBBIE\Aeromodelismo\F5l\LIMITADOR_JMG\ESP32_C3\F5LControl\FW\flash_download_tool\flash_download_tool\dl_temp\bin_tmp\downloadPanel1\partitions.bin
+File  md5: 2393feead33d8b912db48667ec41662a
+Flash md5: 2393feead33d8b912db48667ec41662a
+Hash of data verified.
+File: C:\Users\Usuario\Nextcloud\PERSONAL\HOBBIE\Aeromodelismo\F5l\LIMITADOR_JMG\ESP32_C3\F5LControl\FW\flash_download_tool\flash_download_tool\dl_temp\bin_tmp\downloadPanel1\firmware_v4.0.13.bin
+File  md5: ba9b887ad96c59f92366b4923bd2bf39
+Flash md5: ba9b887ad96c59f92366b4923bd2bf39
+Hash of data verified.
+
+Leaving...
+com closed
+Total use time: 8 s
+Download result: PASS
+*************************** END ****************************
+

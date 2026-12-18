@@ -1,0 +1,3 @@
+# Este repo publica binarios, la web y documentacion; el codigo fuente del FW (C++) esta en otro repo.
+# Se oculta la barra "Languages" de GitHub para que no muestre un dato enganoso.
+* linguist-detectable=false

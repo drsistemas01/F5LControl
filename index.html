@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- Página de la RAÍZ del repo público F5LControl (el BAT la copia como F5LControl/index.html).
+     Dirección corta https://drsistemas01.github.io/F5LControl/ -> salta a la web (WEB Control/index.html).
+     No es la app: no tiene service worker ni manifest. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F5X Control</title>
+<meta http-equiv="refresh" content="0; url=WEB%20Control/index.html">
+<script>
+  // conserva ?parámetros y #ancla; replace = no queda en el historial (el botón Atrás no vuelve acá)
+  location.replace('WEB%20Control/index.html' + location.search + location.hash);
+</script>
+<style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e6edf7;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}a{color:#4f8cff}</style>
+</head>
+<body>
+  <p>Abriendo F5X Control… Si no abre, tocá <a href="WEB%20Control/index.html">acá</a>.</p>
+</body>
+</html>
