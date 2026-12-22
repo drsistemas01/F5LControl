@@ -1,0 +1,51 @@
+{
+  "fw": {
+    "version": "3.1.15",
+    "tipo": "mejora",
+    "urgencia": "opcional",
+    "fecha": "2026-11-10",
+    "notas": "Pantallas mas claras: vuelo NULO con los colores invertidos en el resultado; sin rearranque, la pantalla de arranque con los colores invertidos; letras de F5L mas separadas. Incluye lo de la 3.1.11-3.1.13: resultado sin zoom, entrada PWM invertida opcional y rearranque configurable."
+  },
+  "web": {
+    "version": "4.3.1",
+    "tipo": "seguridad",
+    "urgencia": "urgente",
+    "fecha": "2026-12-22",
+    "notas": "Arreglo: en Android los botones de mantener apretado se cortaban a la mitad; ahora se llenan hasta el final. Incluye la 4.3.0: las acciones delicadas (guardar configuracion, desconectar, borrar, reiniciar, rearranque, PWM invertido y cargar mod) se confirman manteniendo apretado el boton hasta que se llena. Interruptores nuevos en la configuracion y carga animada del estado al conectar. Incluye la 4.2.0: vuelve el soporte a placas sin pantalla (con el firmware 4.1.0): aviso para verificar el mod, diagnostico del ultimo arranque y memoria ocupada en Estado del equipo. Incluye la 4.1.0: la web se puede instalar como app (boton Instalar app en Chrome/Edge de PC y Android) y abre sin internet para ver los vuelos. Incluye la 4.0.17 (al tocar Cerrar tras actualizar ya no reaparece el cartel), la 4.0.16 (durante la actualizacion obligatoria solo se ve el cartel), la 4.0.15 (con firmware obligatorio pendiente la web queda bloqueada hasta actualizar) y la 4.0.14 (parche importante de seguridad).",
+    "ultimaObligatoria": "4.0.15",
+    "versiones": [
+      { "v": "4.3.1", "nivel": "mejora", "fecha": "2026-12-22", "notas": "Arreglo: en Android los botones de mantener apretado se cortaban a la mitad; ahora se llenan hasta el final." },
+      { "v": "4.3.0", "nivel": "mejora", "fecha": "2026-12-21", "notas": "Las acciones delicadas (guardar configuracion, desconectar, borrar, reiniciar, rearranque, PWM invertido y cargar mod) se confirman manteniendo apretado el boton hasta que se llena. Interruptores nuevos en la configuracion y carga animada del estado al conectar." },
+      { "v": "4.2.0", "nivel": "mejora", "fecha": "2026-12-16", "notas": "Vuelve el soporte a placas sin pantalla (con el firmware 4.1.0): aviso para verificar el mod, diagnostico del ultimo arranque y memoria ocupada en Estado del equipo." },
+      { "v": "4.1.0", "nivel": "mejora", "fecha": "2026-12-14", "notas": "Vuelve el soporte a placas sin pantalla (con el firmware 4.1.0): aviso para verificar el mod, diagnostico del ultimo arranque y memoria ocupada en Estado del equipo. Incluye la 4.1.0: la web se puede instalar como app (boton Instalar app en Chrome/Edge de PC y Android) y abre sin internet para ver los vuelos." },
+      { "v": "4.0.17", "nivel": "estetica", "fecha": "2026-12-14", "notas": "Al terminar de actualizar el firmware y tocar Cerrar ya no reaparece unos segundos el cartel de actualizacion." },
+      { "v": "4.0.16", "nivel": "estetica", "fecha": "2026-12-14", "notas": "Durante la actualizacion obligatoria solo se ve el cartel; al desconectar la placa ya no queda el aviso de firmware." },
+      { "v": "4.0.15", "nivel": "obligatoria", "fecha": "2026-12-14", "notas": "Con una actualizacion de firmware obligatoria pendiente, la web queda bloqueada hasta actualizar: solo se puede actualizar o desconectar." },
+      { "v": "4.0.14", "nivel": "obligatoria", "fecha": "2026-12-14", "notas": "Por reglamento: parche importante de seguridad." },
+      { "v": "4.0.13", "nivel": "obligatoria", "fecha": "2026-12-11", "notas": "Por reglamento: el firmware se actualiza solo desde el repositorio y los valores fijos ya no se editan." },
+      { "v": "4.0.12", "nivel": "mejora", "fecha": "2026-12-10", "notas": "La web respeta la proteccion del ultimo vuelo y avisa claro que no se puede borrar." },
+      { "v": "4.0.11", "nivel": "mejora", "fecha": "2026-12-09", "notas": "Borrar todos dice cuantos vuelos borra, muestra una barra de progreso y la memoria libre al final." }
+    ]
+  },
+  "fw4": {
+    "version": "4.1.0",
+    "tipo": "mejora",
+    "urgencia": "recomendada",
+    "fecha": "2026-12-17",
+    "notas": "Vuelven a funcionar las placas sin pantalla: vuelan igual que las con pantalla y el LED muestra el estado (armando, armado, bloqueado y errores por cantidad de pulsos). Sin pantalla, el reinicio es desconectando la bateria. ATENCION: solo funciona con la web 4.2.0 o superior. Incluye la 4.0.13 (por reglamento): altura con la formula oficial (ISA); la 4.0.12 (parche de seguridad); la 4.0.11 (el variador se arma recien cuando todo esta OK) y la 4.0.10 (valores fijos por reglamento).",
+    "ultimaObligatoria": "4.0.13",
+    "requiereWeb": "4.2.0",
+    "versiones": [
+      { "v": "4.1.0", "nivel": "mejora", "fecha": "2026-12-17", "requiereWeb": "4.2.0", "notas": "Vuelven a funcionar las placas sin pantalla: vuelan igual que las con pantalla y el LED muestra el estado (armando, armado, bloqueado y errores por cantidad de pulsos). Sin pantalla, el reinicio es desconectando la bateria. ATENCION: solo funciona con la web 4.2.0 o superior." },
+      { "v": "4.0.13", "nivel": "obligatoria", "fecha": "2026-12-14", "requiereWeb": "4.0.14", "notas": "Por reglamento: la altura se calcula con la formula oficial (ISA), exacta en cualquier campo. ATENCION: solo funciona con la web 4.0.14 o superior." },
+      { "v": "4.0.12", "nivel": "obligatoria", "fecha": "2026-12-14", "requiereWeb": "4.0.14", "notas": "Por reglamento: parche importante de seguridad. ATENCION: solo funciona con la web 4.0.14 o superior." },
+      { "v": "4.0.11", "nivel": "obligatoria", "fecha": "2026-12-13", "notas": "Por reglamento y seguridad: el variador se arma recien cuando todo esta OK. Reiniciar con el boton no lo desarma; si la placa se reinicia por una falla, el motor queda bloqueado hasta sacar la bateria." },
+      { "v": "4.0.10", "nivel": "obligatoria", "fecha": "2026-12-11", "notas": "Por reglamento: quedan fijos el reposo del ESC (900 us), el procesador (80 MHz), la pantalla siempre encendida y la altura de autoencendido (10 m)." },
+      { "v": "4.0.9", "nivel": "mejora", "fecha": "2026-12-10", "notas": "El ultimo vuelo ya no se puede borrar. Aviso de memoria al 80 %; al 90 % la placa borra sola los vuelos mas viejos." },
+      { "v": "4.0.8", "nivel": "estetica", "fecha": "2026-12-09", "notas": "Sin vuelos guardados, la pantalla dice SIN VUELO." },
+      { "v": "4.0.7", "nivel": "estetica", "fecha": "2026-12-09", "notas": "La altura en la pantalla se ve con un decimal." },
+      { "v": "4.0.6", "nivel": "estetica", "fecha": "2026-12-09", "notas": "Pantalla final mas simple y la placa muestra el resultado del ultimo vuelo al encender." },
+      { "v": "4.0.5", "nivel": "mejora", "fecha": "2026-12-09", "notas": "Borrar todos los vuelos es mucho mas rapido." }
+    ]
+  }
+}

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<!--
+  F5X Control - Grabador web por USB (primera grabacion / recuperacion de placa).
+  Pagina INDEPENDIENTE de la web de control: todo lo que graba esta en su propia carpeta bin/ (no lee
+  version.json ni FW/BIN). Es solo para la 1a grabacion: despues todo se actualiza por OTA (Bluetooth),
+  asi que no hace falta que tenga el ultimo firmware. Para cambiar el firmware que graba: reemplazar
+  bin/firmware_v*.bin y actualizar FW_VER + las huellas SHA-256 de ARCHIVOS (abajo).
+  Graba con esptool-js 0.7.1 (Espressif, Apache-2.0) + spark-md5 3.0.2 (WTFPL), guardados en lib/.
+  Mapa (partitions_ota.csv): 0x0 bootloader · 0x8000 particiones · 0xE000 boot_app0 (otadata) · 0x10000 firmware (ota_0).
+  UI: micro-interacciones (mantener para confirmar, botón→progreso, interruptor, skeleton) 2026-12-21.
+  Regla: NO se borra la placa hasta tener todo bajado, validado y la placa identificada (Codex 2026-12-21).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F5X Control - Grabar por USB</title>
+<style>
+  :root { --bg:#0b1220; --card:#131c2e; --line:#24314b; --tx:#e6edf7; --mu:#8a9bb8;
+          --ac:#4f8cff; --ok:#2ecc71; --warn:#ffb020; --err:#ff5c5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  .sub { color:var(--mu); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  .fila { display:flex; justify-content:space-between; gap:12px; margin:4px 0; }
+  .fila span:first-child { color:var(--mu); }
+  .info { border-color:var(--ac); }
+  .info b { color:var(--ac); }
+  .info p { margin:8px 0; }
+  .aviso { border-color:var(--warn); }
+  .aviso b { color:var(--warn); }
+  .aviso ul { margin:8px 0 12px; padding-left:20px; }
+  label.ok { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  label.ok input { width:20px; height:20px; margin-top:1px; }
+  button { width:100%; padding:14px; font-size:1.1rem; font-weight:600; border:0; border-radius:10px;
+           background:var(--ac); color:#fff; cursor:pointer; margin-top:6px; }
+  button.rojo { background:#d9822b; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  #estado { font-weight:600; margin:0; }
+  #estado.ok { color:var(--ok); } #estado.err { color:var(--err); } #estado.warn { color:var(--warn); }
+  /* Boton "Borrar y grabar": relleno (::before, ancho = --p) para mantener-para-confirmar y para el progreso */
+  #btnGrabar { position:relative; overflow:hidden; --p:0%; touch-action:none; user-select:none; -webkit-user-select:none;
+               -webkit-touch-callout:none; }
+  #btnGrabar::before { content:""; position:absolute; left:0; top:0; bottom:0; width:var(--p); background-color:#8f4a0e;
+                       transition:width .15s ease-out; }
+  #btnGrabar.sosteniendo::before { transition:none; }
+  #btnGrabar > span { position:relative; }
+  #btnGrabar.progreso:disabled { opacity:1; cursor:default; }
+  #btnGrabar.progreso::before { transition:width .2s linear; }
+  #btnGrabar.indet::before { width:100%; transition:none; background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 10px, transparent 10px 20px);
+                             background-size:28px 28px; animation:rayas .8s linear infinite; }
+  @keyframes rayas { to { background-position:28px 0; } }
+  /* Interruptor (checkbox "Entiendo"): perilla que se aplasta al presionar y rebota al soltar */
+  label.ok input#entiendo { appearance:none; -webkit-appearance:none; position:relative; flex:none; width:44px; height:24px; margin:0;
+                            border-radius:12px; background:var(--line); cursor:pointer; transition:background .2s; }
+  label.ok input#entiendo::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:9px; background:#fff;
+                                   transition:width .15s ease-out, transform .35s cubic-bezier(.34,1.56,.64,1); }
+  label.ok input#entiendo:checked { background:var(--warn); }
+  label.ok input#entiendo:checked::after { transform:translateX(20px); }
+  label.ok input#entiendo:active::after { width:24px; }
+  label.ok input#entiendo:checked:active::after { transform:translateX(14px); }
+  label.ok input#entiendo:focus-visible { outline:2px solid var(--ac); outline-offset:2px; }
+  /* Skeleton: bloque gris con brillo mientras el dato todavia no esta; .aparece = entrada suave del texto */
+  .skel { display:inline-block; width:140px; height:1em; border-radius:4px; color:transparent; vertical-align:middle; user-select:none;
+          background:linear-gradient(90deg, var(--line) 25%, #36496e 50%, var(--line) 75%); background-size:200% 100%; animation:brillo 1.2s linear infinite; }
+  @keyframes brillo { from { background-position:200% 0; } to { background-position:-200% 0; } }
+  .aparece { animation:aparece .2s ease-out; }
+  @keyframes aparece { from { opacity:0; filter:blur(4px); } to { opacity:1; filter:none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .skel, .aparece, #btnGrabar.indet::before { animation:none; }
+    #btnGrabar::before, #btnGrabar.progreso::before, label.ok input#entiendo, label.ok input#entiendo::after { transition:none; }
+  }
+  details { margin-top:12px; }
+  summary { color:var(--mu); cursor:pointer; }
+  #log { background:#060a12; border:1px solid var(--line); border-radius:8px; padding:10px; height:220px; overflow:auto;
+         font:12px/1.4 Consolas,monospace; white-space:pre-wrap; margin-top:8px; color:#b8c4d8; }
+  .ayuda { color:var(--mu); font-size:.95rem; }
+  .ayuda ol { padding-left:20px; }
+  a { color:var(--ac); }
+  .oculto { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>F5X Control · Grabar por USB</h1>
+  <p class="sub">Grabación inicial de placas nuevas.</p>
+
+  <div class="card info">
+    <b>ℹ Solo para placas nuevas (vírgenes)</b>
+    <p>Se usa <b>una sola vez</b>, al principio, para cargarle el firmware F5X Control a una placa que nunca lo tuvo.</p>
+    <p style="margin-bottom:0">Todo lo demás (actualizaciones, mod de la categoría, configuración y vuelos) se hace por <b>Bluetooth (OTA)</b> desde la <a href="https://drsistemas01.github.io/F5LControl/" target="_blank" rel="noopener">web oficial de F5X Control</a>. Si tu placa ya tiene F5X Control, no uses esta página.</p>
+  </div>
+
+  <div class="card" id="sinSerial" style="display:none">
+    <p id="estadoSinSerial" class="err" style="margin:0;font-weight:600">Este navegador no puede grabar placas por USB.</p>
+    <p class="ayuda" style="margin-bottom:0">Abrí esta página con <b>Chrome</b> o <b>Edge</b> en una <b>PC</b> (Windows, Mac o Linux). No funciona en celulares, iPhone, Firefox ni Safari.</p>
+  </div>
+
+  <div id="app">
+    <div class="card">
+      <div class="fila"><span>Firmware a grabar</span><b id="fwVer" class="skel">-</b></div>
+      <div class="fila"><span>Placa</span><b id="placa">sin conectar</b></div>
+      <p id="estado" style="margin-top:12px">Preparando archivos…</p>
+    </div>
+
+    <div class="card aviso">
+      <b>⚠ Grabar borra toda la placa</b>
+      <ul>
+        <li>Se pierden los <b>vuelos</b>, la <b>configuración</b> y el <b>mod</b> de la categoría.</li>
+        <li>Conectá <b>solo el USB</b>: sin batería de motor y <b>sin hélice</b>.</li>
+      </ul>
+      <label class="ok"><input type="checkbox" id="entiendo" role="switch"> <span>Entiendo que se borra todo.</span></label>
+    </div>
+
+    <button id="btnConectar" disabled>1 · Conectar placa</button>
+    <button id="btnGrabar" class="rojo oculto" disabled aria-label="2 · Mantené apretado para borrar y grabar"><span id="btnGrabarTxt">2 · Mantené apretado para borrar y grabar</span></button>
+
+    <div class="card ayuda" style="margin-top:14px">
+      <b>¿No aparece la placa o no conecta?</b>
+      <ol>
+        <li>Desenchufá el USB.</li>
+        <li>Mantené apretado el botón <b>BOOT</b>, enchufá el USB y soltá BOOT.</li>
+        <li>Tocá de nuevo <b>Conectar placa</b>.</li>
+      </ol>
+      Cerrá cualquier otro programa o pestaña que esté usando la placa (monitor serie, otra web).
+      <details><summary>Ver detalle técnico</summary><div id="log"></div></details>
+    </div>
+  </div>
+</main>
+
+<script src="lib/spark-md5-3.0.2.min.js"></script>
+<script>
+  // Si la página no termina de preparar (sin internet, archivos que no cargan), que no quede colgada en "Preparando".
+  setTimeout(function () {
+    var e = document.getElementById("estado");
+    if (e && !window.__grabarListo && document.getElementById("app").style.display !== "none") {
+      e.textContent = "No se pudieron cargar los archivos. Revisá la conexión a internet y recargá la página (F5).";
+      e.className = "err";
+    }
+  }, 20000);
+</script>
+<script type="module">
+import { ESPLoader, Transport } from "./lib/esptool-js-0.7.1.js";
+
+// ---------- Constantes (deben coincidir con partitions_ota.csv / build de PlatformIO) ----------
+// Firmware que graba esta página (va en bin/). Huellas SHA-256 fijas de los 4 archivos.
+const FW_VER = "4.1.0";
+const ARCHIVOS = [
+  { nombre: "bootloader.bin",           addr: 0x0,     sha: "30d47ab1f344cfa69f6b2f718ffa72fc7baea6db047eaabefea162db29e6821c" },
+  { nombre: "partitions.bin",           addr: 0x8000,  sha: "78c6410cf7df26028357e207fa24574a25efd589945e80be6775bf7219b9ffcc" },
+  { nombre: "boot_app0.bin",            addr: 0xE000,  sha: "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0" },
+  { nombre: `firmware_v${FW_VER}.bin`,  addr: 0x10000, sha: "e40856e44ef658f810ea37d4a0cf0b40da820aad35cd90ae325c41bb3bd2bf94" }];
+const CHIP_ID_C3  = 5;                       // IMAGE_CHIP_ID del ESP32-C3 (esptool)
+const MAX_BOOTLOADER = 0x8000;               // 0x0 .. particiones
+const MAX_APP        = 0x180000;             // tamaño de ota_0
+const FLASH_OK = ["4MB"];                 // la placa del proyecto es de 4 MB (C3FN4/FH4)
+const BAUD = 460800, BAUD_LENTO = 115200;
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const logEl = $("log");
+function log(t) { logEl.textContent += t + "\n"; logEl.scrollTop = logEl.scrollHeight; }
+function estado(t, cls = "") { $("estado").textContent = t; $("estado").className = cls; log("» " + t); }
+// Pone el texto de un dato: saca el skeleton y lo muestra con una aparicion suave.
+function ponerTexto(el, txt) {
+  el.classList.remove("skel", "aparece");
+  el.textContent = txt;
+  void el.offsetWidth;                  // reinicia la animacion
+  el.classList.add("aparece");
+}
+// El boton "Grabar" hace de barra de progreso (el relleno es el porcentaje real).
+const TXT_GRABAR = "2 · Mantené apretado para borrar y grabar";
+function textoBtn(t) { $("btnGrabarTxt").textContent = t; $("btnGrabar").setAttribute("aria-label", t); }
+function barra(p) {
+  if (p == null) { resetBtnGrabar(); return; }
+  const b = $("btnGrabar");
+  b.classList.add("progreso"); b.classList.remove("indet");
+  b.style.setProperty("--p", p + "%");
+  textoBtn(p >= 100 ? "Verificado ✔" : "Grabando… " + p + " %");
+}
+function barraBorrando() {              // progreso indeterminado mientras se borra la flash
+  const b = $("btnGrabar");
+  b.classList.add("progreso", "indet"); b.style.setProperty("--p", "0%");
+  textoBtn("Borrando…");
+}
+function resetBtnGrabar() {
+  const b = $("btnGrabar");
+  b.classList.remove("progreso", "indet", "sosteniendo"); b.style.setProperty("--p", "0%");
+  textoBtn(TXT_GRABAR);
+}
+const terminal = { clean() {}, writeLine(d) { log(d); }, write(d) { logEl.textContent += d; } };
+
+let archivos = null;      // { ver, boot, part, app0, fw } (Uint8Array) ya validados
+let transport = null, loader = null, ocupado = false, intentos = 0, placaOk = false;
+
+function actualizarBotones() {
+  $("btnConectar").disabled = ocupado || !archivos;
+  $("btnGrabar").disabled = ocupado || !archivos || !placaOk || !$("entiendo").checked;
+}
+$("entiendo").addEventListener("change", actualizarBotones);
+
+// ---------- Utilidades ----------
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function sha256(u8) { return hex(await crypto.subtle.digest("SHA-256", u8)); }
+function md5(u8) { return SparkMD5.ArrayBuffer.hash(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength)); }
+
+async function bajar(nombre) {
+  const r = await fetch("bin/" + nombre, { cache: "no-store" });
+  if (!r.ok) throw new Error(`No se pudo bajar ${nombre} (HTTP ${r.status})`);
+  const u8 = new Uint8Array(await r.arrayBuffer());
+  if (!u8.length) throw new Error(`Archivo vacío: ${nombre}`);
+  return u8;
+}
+// Imagen de app/bootloader de ESP (formato esptool): magic 0xE9, chip id (u16 LE en el byte 12) = ESP32-C3,
+// segmentos completos, checksum y SHA-256 incorporado al final (hash_appended, byte 23). Detecta archivos truncados.
+async function chequearImagen(nombre, u8, max) {
+  const mal = t => { throw new Error(`${nombre}: ${t}`); };
+  if (u8.length > max) mal(`demasiado grande (${u8.length} B)`);
+  if (u8.length < 24 || u8[0] !== 0xE9) mal("no es una imagen de ESP32");
+  const chip = u8[12] | (u8[13] << 8);
+  if (chip !== CHIP_ID_C3) mal(`no es para ESP32-C3 (chip ${chip})`);
+  if (u8[23] !== 1) mal("la imagen no trae su huella SHA-256");
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let off = 24, cs = 0xEF;
+  for (let i = 0; i < u8[1]; i++) {
+    if (off + 8 > u8.length) mal("archivo incompleto");
+    const len = dv.getUint32(off + 4, true);
+    if (off + 8 + len > u8.length) mal("archivo incompleto");
+    for (let k = off + 8; k < off + 8 + len; k++) cs ^= u8[k];
+    off += 8 + len;
+  }
+  off += 15 - (off % 16);                       // relleno hasta el byte de checksum
+  if (off + 1 + 32 !== u8.length) mal("archivo incompleto o con datos de más");
+  if (u8[off] !== cs) mal("checksum inválido (archivo dañado)");
+  off += 1;
+  if (await sha256(u8.subarray(0, off)) !== hex(u8.subarray(off, off + 32))) mal("huella SHA-256 inválida (archivo dañado)");
+}
+
+// ---------- 1) Bajar y validar TODO antes de tocar la placa ----------
+async function preparar() {
+  try {
+    estado("Preparando archivos…");
+    const datos = await Promise.all(ARCHIVOS.map(a => bajar(a.nombre)));
+    for (let i = 0; i < ARCHIVOS.length; i++)
+      if (await sha256(datos[i]) !== ARCHIVOS[i].sha) throw new Error(`${ARCHIVOS[i].nombre} está dañado o no es el esperado`);
+    const [boot, part, app0, fw] = datos;
+    await chequearImagen("bootloader.bin", boot, MAX_BOOTLOADER);
+    await chequearImagen(ARCHIVOS[3].nombre, fw, MAX_APP);
+
+    archivos = { ver: FW_VER, boot, part, app0, fw };
+    ponerTexto($("fwVer"), "F5X Control " + FW_VER);
+    log(`OK: bootloader ${boot.length} B · particiones ${part.length} B · boot_app0 ${app0.length} B · firmware ${fw.length} B`);
+    estado("Listo. Conectá la placa por USB y tocá «Conectar placa».");
+  } catch (e) {
+    archivos = null;
+    ponerTexto($("fwVer"), "-");
+    estado("No se puede grabar: " + e.message, "err");
+  }
+  window.__grabarListo = true;
+  actualizarBotones();
+}
+
+// ---------- 2) Conectar e identificar la placa (no borra nada) ----------
+// Cierra el puerto con tiempo límite: en esptool-js 0.7.1 disconnect() puede quedar esperando para siempre
+// si falló una escritura. Devuelve false si no se pudo cerrar (hay que desenchufar y recargar).
+let puertoTrabado = false;
+async function cerrarPuerto() {
+  const t = transport;
+  transport = null; loader = null;
+  if (!t) return true;
+  try {
+    const r = await Promise.race([t.disconnect().then(() => true), new Promise(ok => setTimeout(() => ok(false), 3000))]);
+    if (!r) throw new Error("no respondió");
+    return true;
+  } catch (e) {
+    log("(cerrando puerto) " + e.message);
+    puertoTrabado = true;
+    return false;
+  }
+}
+function olvidarPlaca() {
+  placaOk = false;
+  $("btnGrabar").classList.add("oculto");
+  resetBtnGrabar();
+  ponerTexto($("placa"), "sin conectar");
+}
+function avisoTrabado() {
+  estado("La conexión USB quedó trabada. Desenchufá la placa, recargá esta página (F5) y volvé a empezar.", "err");
+  $("btnConectar").disabled = true; $("btnGrabar").disabled = true;
+}
+
+async function conectar() {
+  if (ocupado || puertoTrabado) return;
+  // Antes de abrir el selector: se olvida la placa anterior (si se cancela, no queda nada listo para borrar)
+  olvidarPlaca(); ocupado = true; actualizarBotones();
+  let port = null, errPuerto = null;
+  try {
+    port = await navigator.serial.requestPort();   // directo desde el clic (el navegador lo exige)
+  } catch (e) { errPuerto = e; log(`requestPort: ${e.name}: ${e.message}`); }
+  if (!(await cerrarPuerto())) { ocupado = false; avisoTrabado(); return; }
+  if (!port) {
+    ocupado = false; actualizarBotones();
+    if (!errPuerto || errPuerto.name === "NotFoundError")   // el usuario cerró la lista sin elegir
+      estado("No se eligió ninguna placa. Tocá «Conectar placa» y elegí el puerto de la placa en la lista que abre el navegador.", "warn");
+    else   // el navegador no dejó abrir la lista (permiso bloqueado, etc.)
+      estado(`El navegador no abrió la lista de puertos (${errPuerto.name}: ${errPuerto.message}). Revisá en la configuración del navegador que los sitios puedan pedir acceso a puertos serie.`, "err");
+    return;
+  }
+  intentos++;
+  const baud = intentos > 1 ? BAUD_LENTO : BAUD;   // si ya falló una vez, va más lento y seguro
+  try {
+    estado("Conectando con la placa…");
+    $("placa").classList.add("skel");
+    transport = new Transport(port, false);
+    loader = new ESPLoader({ transport, baudrate: baud, romBaudrate: BAUD_LENTO, terminal, debugLogging: false });
+    await loader.main();
+
+    if (!loader.chip || loader.chip.CHIP_NAME !== "ESP32-C3")
+      throw new Error(`La placa no es un ESP32-C3 (${loader.chip ? loader.chip.CHIP_NAME : "?"})`);
+    if (loader.secureDownloadMode) throw new Error("La placa tiene la descarga segura activada: no se puede grabar");
+    const sec = await loader.getSecurityInfo();
+    const cifrado = sec.flashCryptCnt.toString(2).split("1").length % 2 === 0; // cantidad impar de bits = cifrado activo
+    if (sec.parsedFlags.SECURE_BOOT_EN || cifrado) throw new Error("La placa tiene arranque seguro o cifrado activado: no se puede grabar");
+    const flash = await loader.detectFlashSize();
+    if (!FLASH_OK.includes(flash)) throw new Error(`La memoria de la placa no es de 4 MB (${flash || "desconocida"})`);
+    const mac = await loader.chip.readMac(loader);
+
+    ponerTexto($("placa"), `ESP32-C3 · ${flash} · ${mac}`);
+    placaOk = true;
+    $("btnGrabar").classList.remove("oculto");
+    estado($("entiendo").checked ? "Placa lista. Mantené apretado «Borrar y grabar» hasta que se llene." : "Placa lista. Marcá «Entiendo que se borra todo» y mantené apretado «Borrar y grabar» hasta que se llene.", "ok");
+  } catch (e) {
+    olvidarPlaca();
+    estado("No se pudo conectar: " + e.message + ". Probá con el botón BOOT (abajo) y volvé a conectar.", "err");
+    await cerrarPuerto();
+  } finally {
+    ocupado = false;
+    if (puertoTrabado) avisoTrabado(); else actualizarBotones();
+  }
+}
+
+// ---------- 3) Borrar y grabar ----------
+async function grabar() {
+  if (ocupado || !archivos || !placaOk || !$("entiendo").checked) return;
+  ocupado = true; actualizarBotones();
+  let grabado = false;
+  try {
+    estado("Borrando la placa… no la desconectes", "warn"); barra(0); barraBorrando();
+    await loader.eraseFlash();
+
+    const lista = [
+      { data: archivos.boot, address: 0x0 },
+      { data: archivos.part, address: 0x8000 },
+      { data: archivos.app0, address: 0xE000 },
+      { data: archivos.fw,   address: 0x10000 }];
+    const pesos = lista.map(f => f.data.length), total = pesos.reduce((a, b) => a + b, 0);
+    estado("Grabando… no desconectes la placa", "warn");
+    await loader.writeFlash({
+      fileArray: lista, flashMode: "keep", flashFreq: "keep", flashSize: "keep",
+      eraseAll: false, compress: true,
+      reportProgress: (i, hecho, tot) => {
+        const antes = pesos.slice(0, i).reduce((a, b) => a + b, 0);
+        barra(Math.min(100, Math.round(100 * (antes + pesos[i] * (tot ? hecho / tot : 0)) / total)));
+      },
+      calculateMD5Hash: md5   // esptool-js compara cada archivo con lo grabado en la flash
+    });
+    grabado = true; barra(100);
+
+    try {
+      await loader.after("hard_reset");
+      estado("✔ Listo, grabado y verificado: F5X Control " + archivos.ver + ". Desenchufá y volvé a enchufar el USB (sin apretar BOOT). Es normal que arranque en E4 · SIN MOD: cargá el mod de tu categoría desde la web de control por Bluetooth y revisá la configuración.", "ok");
+    } catch (e) {
+      estado("✔ Grabado y verificado: F5X Control " + archivos.ver + ". No se pudo reiniciar sola: desenchufá y volvé a enchufar el USB. Después cargá el mod desde la web de control.", "ok");
+    }
+  } catch (e) {
+    barra(null);
+    if (grabado) estado("Grabado, pero hubo un error al final: " + e.message, "warn");
+    else estado("Falló la grabación: " + e.message + ". La placa se puede recuperar: desenchufala, usá el botón BOOT (abajo), conectá y grabá de nuevo.", "err");
+  } finally {
+    olvidarPlaca();
+    await cerrarPuerto();
+    ocupado = false;
+    if (puertoTrabado && !grabado) avisoTrabado();
+    else if (puertoTrabado) { $("btnConectar").disabled = true; log("Puerto trabado: recargar la página antes de grabar otra placa."); }
+    else actualizarBotones();
+  }
+}
+
+$("btnConectar").addEventListener("click", conectar);
+
+// ---------- Mantener apretado para confirmar (evita grabar por un toque accidental) ----------
+const HOLD_MS = 1500;
+let holdRaf = 0, holdAvisado = false, holdPid = null;   // holdPid = puntero que inició la sostenida (null = teclado)
+function holdIniciar() {
+  const b = $("btnGrabar");
+  if (holdRaf || ocupado || b.disabled) return;
+  b.classList.add("sosteniendo");
+  const t0 = performance.now();
+  const paso = ahora => {
+    const p = Math.min(1, (ahora - t0) / HOLD_MS);
+    b.style.setProperty("--p", (p * 100) + "%");
+    if (p < 1) { holdRaf = requestAnimationFrame(paso); return; }
+    holdRaf = 0; holdPid = null; b.classList.remove("sosteniendo");
+    navigator.vibrate?.(30);
+    grabar();                                   // grabar() re-chequea las condiciones
+    if (!ocupado) b.style.setProperty("--p", "0%");
+  };
+  holdRaf = requestAnimationFrame(paso);
+}
+function holdCancelar(avisar = false) {
+  if (!holdRaf) return;
+  cancelAnimationFrame(holdRaf); holdRaf = 0; holdPid = null;
+  const b = $("btnGrabar");
+  b.classList.remove("sosteniendo"); b.style.setProperty("--p", "0%");
+  if (avisar === true && !holdAvisado) { holdAvisado = true; estado("Mantené apretado el botón hasta que se llene para confirmar.", "warn"); }
+}
+// ¿el punto del evento está dentro del botón? (en touch puede no llegar pointerleave por la captura implícita)
+function holdDentro(e) {
+  const r = $("btnGrabar").getBoundingClientRect();
+  return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+}
+{
+  const b = $("btnGrabar");
+  b.addEventListener("pointerdown", e => {
+    if (holdRaf) return;                                   // ya hay una sostenida: se ignoran otros punteros
+    if (e.button === 0 && e.isPrimary) { holdIniciar(); if (holdRaf) holdPid = e.pointerId; }
+  });
+  for (const ev of ["pointercancel", "lostpointercapture"]) b.addEventListener(ev, e => { if (holdPid === null || e.pointerId === holdPid) holdCancelar(false); });
+  b.addEventListener("blur", () => holdCancelar(false));
+  b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) holdIniciar(); } });
+  b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); holdCancelar(true); } });
+  b.addEventListener("contextmenu", e => { e.preventDefault(); holdCancelar(false); });
+  // Soltar: el global en captura corre antes que el del botón, así que decide el aviso: solo si se soltó DENTRO del botón.
+  const alSoltar = e => {
+    if (!holdRaf) return;
+    if (e.pointerId !== undefined && holdPid !== null && e.pointerId !== holdPid) return;   // otro puntero
+    holdCancelar(holdDentro(e));
+  };
+  window.addEventListener("pointerup", alSoltar, true);
+  window.addEventListener("mouseup", e => { if (e.button === 0) alSoltar(e); }, true);
+  window.addEventListener("pointercancel", () => holdCancelar(false), true);
+  window.addEventListener("pointermove", e => {
+    if (!holdRaf || holdPid === null || e.pointerId !== holdPid) return;
+    if (e.pointerType === "mouse" && (e.buttons & 1) === 0) { holdCancelar(true); return; }   // se soltó el izquierdo
+    if (!holdDentro(e)) holdCancelar(true);                // salió del botón (touch: no llega pointerleave)
+  }, true);
+  // Perder el foco (Alt+Tab, otra app) o pestaña oculta: se cancela sin aviso.
+  window.addEventListener("blur", () => holdCancelar(false));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) holdCancelar(false); });
+  // Desplazar la página (rueda, teclado o arrastre) saca el botón de debajo del puntero sin pointermove: se cancela
+  for (const ev of ["wheel", "scroll"]) window.addEventListener(ev, () => holdCancelar(false), { capture: true, passive: true });
+}
+window.addEventListener("beforeunload", e => { if (ocupado) { e.preventDefault(); e.returnValue = ""; } });
+
+if (!("serial" in navigator) || !window.isSecureContext) {
+  $("sinSerial").style.display = "block";
+  $("app").style.display = "none";
+} else {
+  preparar();
+}
+</script>
+</body>
+</html>
