@@ -43,7 +43,7 @@ La altura a la que la pantalla se enciende sola al aterrizar es configurable des
 
 | Código | Pantalla / LED | Qué pasa | Qué hacer |
 |:---:|---|---|---|
-| **E1** | SIN BARO · 1 pulso | No se detectó el barómetro | Revisar el cableado del sensor (SDA/SCL en GPIO 5/6, alimentación a 3,3 V) |
+| **E1** | SIN BARO · 1 pulso | No se detectó el barómetro | Revisar el cableado del sensor (SDA/SCL en GPIO 5/6, alimentación a 3,3 V). Desde el firmware 4.2.1 el BMP180 no es compatible |
 | **E2** | MIN PWM · 2 pulsos | Hay señal del receptor, pero el acelerador no estaba al mínimo al encender | Bajar el stick y encender de nuevo. Si sigue, ajustar el trim (la web te indica para qué lado) |
 | **E3** | MEMORIA · 3 pulsos | La memoria de vuelos no se pudo usar | Conectarse con la web y revisar la memoria; si no se recupera, formatear |
 | **E4** | SIN MOD · 4 pulsos | La placa no tiene categoría cargada (por ejemplo, recién pasada a la 4.0) | Cargar un mod desde la web: **Configuración → 🏷️ Categoría (mod)** |

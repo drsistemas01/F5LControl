@@ -64,7 +64,9 @@ La masa del receptor, ESC y ESP32-C3 debe estar en común.
 
 **Barómetro**
 
-Sensores soportados: BMP180, BMP280, BME280, BMP580. El firmware detecta automáticamente cuál está conectado al iniciar.
+Sensores soportados: BMP280, BME280, BMP580. El firmware detecta automáticamente cuál está conectado al iniciar.
+
+> ⚠️ El BMP180 funciona solo hasta el firmware 4.1.0: desde la 4.2.1 la placa queda en E1 y no vuela.
 
 | Barómetro | ESP32-C3 |
 |---|---|

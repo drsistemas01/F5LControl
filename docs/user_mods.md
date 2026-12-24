@@ -53,7 +53,7 @@ En todas las categorías:
 | Referencia de altura inicial | estabilizada durante la ventana inicial de 2 s |
 | Registro posterior del vuelo | sí, con el mod usado |
 | Verificación posterior del vuelo | sí |
-| Barómetro | BMP180/BMP280/BME280/BMP580 |
+| Barómetro | BMP280/BME280/BMP580 |
 | Pantalla | Opcional desde el firmware 4.1.0 (recomendada para competir) |
 
 Los valores de cada mod son los que muestra la web en su resumen y los que tiene el archivo firmado; ante cualquier duda, manda el resumen de la web.

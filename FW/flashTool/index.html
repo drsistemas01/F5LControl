@@ -146,12 +146,12 @@ import { ESPLoader, Transport } from "./lib/esptool-js-0.7.1.js";
 
 // ---------- Constantes (deben coincidir con partitions_ota.csv / build de PlatformIO) ----------
 // Firmware que graba esta página (va en bin/). Huellas SHA-256 fijas de los 4 archivos.
-const FW_VER = "4.1.0";
+const FW_VER = "4.2.1";
 const ARCHIVOS = [
   { nombre: "bootloader.bin",           addr: 0x0,     sha: "30d47ab1f344cfa69f6b2f718ffa72fc7baea6db047eaabefea162db29e6821c" },
   { nombre: "partitions.bin",           addr: 0x8000,  sha: "78c6410cf7df26028357e207fa24574a25efd589945e80be6775bf7219b9ffcc" },
   { nombre: "boot_app0.bin",            addr: 0xE000,  sha: "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0" },
-  { nombre: `firmware_v${FW_VER}.bin`,  addr: 0x10000, sha: "e40856e44ef658f810ea37d4a0cf0b40da820aad35cd90ae325c41bb3bd2bf94" }];
+  { nombre: `firmware_v${FW_VER}.bin`,  addr: 0x10000, sha: "292f4119cdfc39006cddbe560a0b3dc67443f67c61481fce76be0a631d15ea28" }];
 const CHIP_ID_C3  = 5;                       // IMAGE_CHIP_ID del ESP32-C3 (esptool)
 const MAX_BOOTLOADER = 0x8000;               // 0x0 .. particiones
 const MAX_APP        = 0x180000;             // tamaño de ota_0
@@ -393,9 +393,11 @@ $("btnConectar").addEventListener("click", conectar);
 // ---------- Mantener apretado para confirmar (evita grabar por un toque accidental) ----------
 const HOLD_MS = 1500;
 let holdRaf = 0, holdAvisado = false, holdPid = null;   // holdPid = puntero que inició la sostenida (null = teclado)
+let holdTactil = false;                                 // la sostenida actual empezó con dedo o lápiz
 function holdIniciar() {
   const b = $("btnGrabar");
   if (holdRaf || ocupado || b.disabled) return;
+  holdTactil = false;
   b.classList.add("sosteniendo");
   const t0 = performance.now();
   const paso = ahora => {
@@ -425,13 +427,14 @@ function holdDentro(e) {
   const b = $("btnGrabar");
   b.addEventListener("pointerdown", e => {
     if (holdRaf) return;                                   // ya hay una sostenida: se ignoran otros punteros
-    if (e.button === 0 && e.isPrimary) { holdIniciar(); if (holdRaf) holdPid = e.pointerId; }
+    if (e.button === 0 && e.isPrimary) { holdIniciar(); if (holdRaf) { holdPid = e.pointerId; holdTactil = e.pointerType !== "mouse"; } }
   });
   for (const ev of ["pointercancel", "lostpointercapture"]) b.addEventListener(ev, e => { if (holdPid === null || e.pointerId === holdPid) holdCancelar(false); });
   b.addEventListener("blur", () => holdCancelar(false));
   b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) holdIniciar(); } });
   b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); holdCancelar(true); } });
-  b.addEventListener("contextmenu", e => { e.preventDefault(); holdCancelar(false); });
+  // En Android el toque largo dispara contextmenu a los ~500 ms: con dedo/lápiz no cancela la sostenida.
+  b.addEventListener("contextmenu", e => { e.preventDefault(); if (!holdTactil) holdCancelar(false); });
   // Soltar: el global en captura corre antes que el del botón, así que decide el aviso: solo si se soltó DENTRO del botón.
   const alSoltar = e => {
     if (!holdRaf) return;

@@ -28,14 +28,15 @@
     ]
   },
   "fw4": {
-    "version": "4.1.0",
+    "version": "4.2.1",
     "tipo": "mejora",
     "urgencia": "recomendada",
-    "fecha": "2026-12-17",
-    "notas": "Vuelven a funcionar las placas sin pantalla: vuelan igual que las con pantalla y el LED muestra el estado (armando, armado, bloqueado y errores por cantidad de pulsos). Sin pantalla, el reinicio es desconectando la bateria. ATENCION: solo funciona con la web 4.2.0 o superior. Incluye la 4.0.13 (por reglamento): altura con la formula oficial (ISA); la 4.0.12 (parche de seguridad); la 4.0.11 (el variador se arma recien cuando todo esta OK) y la 4.0.10 (valores fijos por reglamento).",
+    "fecha": "2026-12-23",
+    "notas": "ATENCION: esta version ya NO funciona con el barometro BMP180. Si tu placa tiene un BMP180, no actualices: quedaria en E1 y no volaria. Mejoras: el corte por altura ya no llega tarde; si el barometro falla o se desconecta en vuelo, el motor se corta; el motor no arranca sin una altura valida; y la placa ya no se arma por ruido con el receptor apagado (si la senal se corta antes de arrancar, hay que volver a bajar el stick). Despues de actualizar, proba primero en banco SIN HELICE. Solo funciona con la web 4.2.0 o superior. Incluye la 4.1.0: Vuelven a funcionar las placas sin pantalla: vuelan igual que las con pantalla y el LED muestra el estado (armando, armado, bloqueado y errores por cantidad de pulsos). Sin pantalla, el reinicio es desconectando la bateria. ATENCION: solo funciona con la web 4.2.0 o superior. Incluye la 4.0.13 (por reglamento): altura con la formula oficial (ISA); la 4.0.12 (parche de seguridad); la 4.0.11 (el variador se arma recien cuando todo esta OK) y la 4.0.10 (valores fijos por reglamento).",
     "ultimaObligatoria": "4.0.13",
     "requiereWeb": "4.2.0",
     "versiones": [
+      { "v": "4.2.1", "nivel": "mejora", "fecha": "2026-12-23", "requiereWeb": "4.2.0", "notas": "ATENCION: esta version ya NO funciona con el barometro BMP180. Si tu placa tiene un BMP180, no actualices: quedaria en E1 y no volaria. Mejoras: el corte por altura ya no llega tarde; si el barometro falla o se desconecta en vuelo, el motor se corta; el motor no arranca sin una altura valida; y la placa ya no se arma por ruido con el receptor apagado (si la senal se corta antes de arrancar, hay que volver a bajar el stick). Despues de actualizar, proba primero en banco SIN HELICE. Solo funciona con la web 4.2.0 o superior." },
       { "v": "4.1.0", "nivel": "mejora", "fecha": "2026-12-17", "requiereWeb": "4.2.0", "notas": "Vuelven a funcionar las placas sin pantalla: vuelan igual que las con pantalla y el LED muestra el estado (armando, armado, bloqueado y errores por cantidad de pulsos). Sin pantalla, el reinicio es desconectando la bateria. ATENCION: solo funciona con la web 4.2.0 o superior." },
       { "v": "4.0.13", "nivel": "obligatoria", "fecha": "2026-12-14", "requiereWeb": "4.0.14", "notas": "Por reglamento: la altura se calcula con la formula oficial (ISA), exacta en cualquier campo. ATENCION: solo funciona con la web 4.0.14 o superior." },
       { "v": "4.0.12", "nivel": "obligatoria", "fecha": "2026-12-14", "requiereWeb": "4.0.14", "notas": "Por reglamento: parche importante de seguridad. ATENCION: solo funciona con la web 4.0.14 o superior." },
