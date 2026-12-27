@@ -323,6 +323,12 @@
     <div style="margin-top:8px"><button id="wvBtn" class="mini" style="margin:0" data-i18n="wv_btn">⬇️ Descargar web</button></div>
     <div class="hint" style="margin-top:6px" data-i18n="wv_hint">Tocá ⏏ Desconectar para salir.</div>
   </div>
+  <!-- Web 4.4.0: resultado de comparar el mod de la placa con el publicado -->
+  <div id="modVerBan" class="sinmodban hidden">
+    <b id="modVerBanT"></b><br>
+    <span id="modVerBanB" style="font-size:.9rem"></span><br>
+    <button id="btnModVerAbrir" class="mini" style="margin-top:8px" data-i18n="mv_abrir">Cambiar el mod</button>
+  </div>
   <!-- Web 4.0: placa con firmware 4 SIN mod cargado (virgen, E4) -->
   <div id="sinModBan" class="sinmodban hidden">
     <b data-i18n="sm_t">⚠️ Esta placa no tiene categoría cargada.</b><br>
@@ -379,6 +385,23 @@
       <div class="modal-t" id="modAvisoT" style="font-size:1.15rem">–</div>
       <div class="modal-body" id="modAvisoB" style="margin-top:6px">–</div>
       <div class="row" style="margin-top:14px"><button id="btnModAvisoOk" class="block" data-i18n="av_aceptar">Aceptar</button></div>
+    </div>
+  </div>
+  <!-- Web 4.4.0: el mod de la placa no es el publicado para su categoría (no se cierra tocando afuera ni con Escape) -->
+  <div id="modVerModal" class="modal-bg hidden" style="z-index:180">
+    <div class="modal-card">
+      <div class="modal-t" data-i18n="mv_t">🏷️ Tenés que cambiar el mod</div>
+      <div class="modal-body">
+        <div id="modVerTxt"></div>
+        <div id="modVerRes" class="modres"></div>
+        <p class="hint" style="margin-top:8px" data-i18n-html="modal_reinicia"></p>
+        <div id="modVerMsg" class="hint" style="color:var(--warn);font-weight:600"></div>
+      </div>
+      <button id="btnModVerOk" class="block" style="margin-top:10px;width:100%" data-i18n="mv_btn">Mantené para cargar el mod publicado</button>
+      <div class="row" style="margin-top:8px">
+        <button id="btnModVerVuelos" class="sec block" data-i18n="mv_vuelos">Bajar mis vuelos primero</button>
+        <button id="btnModVerDesc" class="sec block" data-i18n="btnCerrar">Desconectar</button>
+      </div>
     </div>
   </div>
   <div id="modModal" class="modal-bg hidden">
@@ -440,8 +463,9 @@
       <div class="resumen">
         <span><span id="stDurLbl" data-i18n="dur">Duración</span>: <b id="stDur">–</b></span>
         <span id="stMotWrap" class="hidden"><span data-i18n="t_motor">Tiempo de motor:</span> <b id="stMot">–</b></span>
-        <span><span data-i18n="alt_max">Altura máx.:</span> <b id="stMax">–</b> m</span>
-        <span id="stACorteWrap" class="hidden"><span data-i18n="acorte_lbl">Altura de corte</span>: <b id="stACorte">–</b> m <span id="stACorteNota" style="opacity:.7"></span></span>
+        <span id="stMaxWrap" class="hidden"><span data-i18n="alt_max">Altura máx.:</span> <b id="stMax">–</b> m</span>
+        <span id="stACorteWrap" class="hidden"><span data-i18n="acorte_lbl">Altura de corte</span>: <b id="stACorte">–</b> m</span>
+        <span id="stZoomWrap" class="hidden" style="color:var(--acc)">ALT FAI: <b id="stZoom" style="color:inherit">–</b> m <span id="stZoomNota" style="opacity:.85"></span></span>
         <label style="cursor:pointer;white-space:nowrap"><input type="checkbox" id="chkZona" checked> <span data-i18n="limpiar_zona">Limpiar zona muerta</span></label>
         <label style="cursor:pointer;white-space:nowrap"><input type="checkbox" id="chkEtiq" checked> <span data-i18n="chk_etiq">Etiquetas</span></label>
       </div>
@@ -468,11 +492,16 @@
         <div id="cfgBloqReq" class="hidden" style="margin-top:8px;padding:6px 8px;border:1px solid var(--warn);border-radius:6px;font-size:.82rem"></div>
         <div style="margin-top:8px"><button id="cfgBloqBtn" class="mini" style="margin:0" data-i18n="upd_btn_act">🔄 Actualizar</button></div>
       </div>
+      <div id="cfgBloqMod" class="hidden" style="margin-top:12px;padding:10px 12px;border:1px solid var(--warn);border-radius:10px;color:var(--warn);font-weight:600;font-size:.9rem">
+        <span data-i18n="mv_cfg">🔒 Configuración bloqueada: primero cargá el mod publicado.</span>
+        <div style="margin-top:8px"><button id="btnModVerAbrir2" class="mini" style="margin:0" data-i18n="mv_abrir">Cambiar el mod</button></div>
+      </div>
       <div id="cfgEditable">
       <!-- Web 4.0: categoría (mod) -->
       <div id="modBox" class="modbox">
         <div style="font-weight:800;margin-bottom:6px" data-i18n="mod_t">🏷️ Categoría (mod)</div>
         <div id="modCargado" class="hint" style="margin-bottom:8px">–</div>
+        <div id="modVerNota" class="hint hidden" style="margin:-4px 0 8px"></div>
         <label class="lbl" data-i18n="mod_elegir">Elegir mod</label>
         <select id="selMod" class="inp" style="width:100%"><option value="" data-i18n="mod_cargando">— cargando mods… —</option></select>
         <div id="modRes" class="modres hidden"></div>
@@ -754,6 +783,25 @@
       diag_1:       { es: 'E1 · SIN BARÓMETRO', en: 'E1 · NO BAROMETER' },
       diag_2:       { es: 'E2 · MIN PWM', en: 'E2 · MIN PWM' },
       diag_3:       { es: 'E3 · MEMORIA', en: 'E3 · MEMORY' },
+      mv_t:         { es: '🏷️ Tenés que cambiar el mod', en: '🏷️ You must change the mod' },
+      mv_b:         { es: 'El mod <b>{n}</b> de la placa (huella <b>{a}</b>) no es el publicado para esa categoría (huella <b>{b}</b>). Hasta que lo cambies, la configuración queda bloqueada.', en: 'The mod <b>{n}</b> on the board (fingerprint <b>{a}</b>) is not the published one for that category (fingerprint <b>{b}</b>). Until you change it, the configuration stays locked.' },
+      mv_btn:       { es: 'Mantené para cargar el mod publicado', en: 'Hold to load the published mod' },
+      mv_vuelos:    { es: 'Bajar mis vuelos primero', en: 'Download my flights first' },
+      mv_abrir:     { es: 'Cambiar el mod', en: 'Change the mod' },
+      mv_cfg:       { es: '🔒 Configuración bloqueada: primero cargá el mod publicado.', en: '🔒 Configuration locked: load the published mod first.' },
+      mv_ocupada:   { es: 'La placa está ocupada (hay una descarga u otra operación). Esperá a que termine y probá de nuevo.', en: 'The board is busy (a download or another operation is running). Wait for it to finish and try again.' },
+      mv_fw_t:      { es: '⚠️ Hay un mod nuevo para tu categoría, pero primero tenés que actualizar el firmware.', en: '⚠️ There is a new mod for your category, but you must update the firmware first.' },
+      mv_fw_b:      { es: 'El mod publicado de <b>{n}</b> necesita firmware {v} o superior.', en: 'The published <b>{n}</b> mod needs firmware {v} or newer.' },
+      mv_np_t:      { es: '⚠️ La categoría de tu mod ya no está publicada.', en: '⚠️ The category of your mod is no longer published.' },
+      mv_np_b:      { es: 'La placa tiene cargado <b>{n}</b>. Fijate en <b>🏷️ Categoría (mod)</b> si te corresponde otra.', en: 'The board has <b>{n}</b> loaded. Check <b>🏷️ Category (mod)</b> in case you need another one.' },
+      mv_ok:        { es: '✔ Es el mod publicado para esta categoría.', en: '✔ This is the published mod for this category.' },
+      mv_incomp:    { es: 'El mod publicado para esta categoría es para un firmware anterior: se deja el que tiene la placa.', en: 'The published mod for this category is for an older firmware: the one on the board is kept.' },
+      mv_nored:     { es: 'No se pudo comprobar si es el mod publicado (¿sin internet?).', en: 'Could not check whether this is the published mod (offline?).' },
+      diag_4v:      { es: 'E4 · MOD VIEJO', en: 'E4 · OLD MOD' },
+      sm_t_v:       { es: '⚠️ Tu mod es viejo: cargá el nuevo.', en: '⚠️ Your mod is outdated: load the new one.' },
+      sm_b_v:       { es: 'Este firmware no vuela con el mod que tenías cargado. Elegí tu categoría en <b>🏷️ Categoría (mod)</b> y cargala de nuevo.', en: 'This firmware does not fly with the mod you had loaded. Choose your category in <b>🏷️ Category (mod)</b> and load it again.' },
+      mod_viejo_c:  { es: 'La placa tiene un mod viejo que ya no sirve:', en: 'The board has an outdated mod that no longer works:' },
+      mod_viejo_n:  { es: 'Este mod es viejo: la placa necesita uno hecho para firmware {v} o superior.', en: 'This mod is outdated: the board needs one made for firmware {v} or newer.' },
       diag_4:       { es: 'E4 · SIN MOD', en: 'E4 · NO MOD' },
       diag_5:       { es: 'E5 · SIN LCD (firmware anterior a 4.1.0)', en: 'E5 · NO LCD (firmware older than 4.1.0)' },
       ee_fs:        { es: 'Memoria de vuelos usada:', en: 'Flight memory used:' },
@@ -765,9 +813,6 @@
       mod_huella:   { es: 'huella', en: 'fingerprint' },
       mod_lbl:      { es: 'Mod:', en: 'Mod:' },
       acorte_lbl:   { es: 'Altura de corte', en: 'Cut altitude' },
-      acorte_tras:  { es: 'máx. hasta {s} s tras el corte', en: 'max. up to {s} s after cut' },
-      f5j_mas:      { es: 'Corte + {s} s', en: 'Motor off + {s} s' },
-      acorte_inst:  { es: 'en el corte', en: 'at cut' },
       av_aceptar:   { es: 'Aceptar', en: 'OK' },
       av_ok_t:      { es: '✅ MOD cargado.', en: '✅ MOD loaded.' },
       av_ok_b:      { es: 'La placa se reinicia. Volvé a conectar.', en: 'The board restarts. Reconnect.' },
@@ -1055,7 +1100,7 @@
         if (sb && sb.dataset.piloto) sb.textContent = t('sub_piloto') + ' ' + sb.dataset.piloto;
       } catch (e) {}
     }
-    function setLang(l) { try { localStorage.setItem('f5l_lang', l); } catch (e) {} applyLang(); try { renderMods(); actualizarFwModo(); } catch (e) {} }
+    function setLang(l) { try { localStorage.setItem('f5l_lang', l); } catch (e) {} applyLang(); try { renderMods(); actualizarFwModo(); } catch (e) {} try { if (conectadoBT) { renderEeExtra(); if (esFw4() && !cfg.MOD) $('eeArmado').textContent = t(cfg.MODVIEJO ? 'diag_4v' : 'diag_4'); } } catch (e) {} }
     (function initI18n() {
       const wire = () => {
         const bEs = document.getElementById('langEs'), bEn = document.getElementById('langEn');
@@ -1118,7 +1163,7 @@
     const CH_COMMAND = 'f1a70003-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_DATA    = 'f1a70004-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_OTA     = 'f1a70005-5b3c-4d9a-9e21-0a1b2c3d4e5f';   // OTA: bloques de firmware
-    const WEB_VERSION = '4.3.1'; // changelog de la Web en docs/history_WEB.md
+    const WEB_VERSION = '4.4.0'; // changelog de la Web en docs/history_WEB.md
 
     let device, chStatus, chCommand, chData, chOta;
     let flights = [];          // [{id, n, dur}]
@@ -1157,6 +1202,7 @@
     let updCfgListo = false;    // 4.0.13: el FW se evalúa recién con el GETCFG de ESTA conexión (no con el cfg de la anterior)
     let cfgReintentado = false; // (legado) reintento de GETCFG — ahora lo maneja pedirConfigSeguro
     let conectando = false;     // secuencia de conexión en curso: los pedidos van ENCADENADOS (el FW tiene un solo lugar para el comando)
+    let conexionPedidos = false; // desde que conecta hasta que se contestó el último pedido (GETFS): no mandar un mod en el medio
     let resolverCfg = null;     // resuelve al llegar CFG_END (pedirConfigSeguro)
     let baroData = {};         // lectura instantánea del barómetro
     let pwmData = {};          // lectura instantánea del PWM del receptor
@@ -1169,8 +1215,8 @@
     let vuelosCache = {};      // id -> [{t,a}] (descargados por BT o importados)
     let motivoTmp = 0;         // motivo del 1er corte del vuelo en descarga (0=ninguno 1=acel 2=tiempo 3=altura 4=señal 5=sensor)
     let motivoCache = {};      // id -> motivo de corte
-    let modInfoTmp = null, acorteTmp = null, corteXTmp = null, acorteDtTmp = null;   // Web 4.0: mod del vuelo en descarga (MODINFO) y altura de corte (ACORTE)
-    let modInfoCache = {}, acorteCache = {}, corteXCache = {}, acorteDtCache = {};   // acorteDtCache: s del máximo respecto del corte (FW 4.0.4)
+    let modInfoTmp = null, acorteTmp = null, corteXTmp = null, acorteDtTmp = null, amaxTmp = null;   // Web 4.0: mod del vuelo en descarga (MODINFO) y altura de corte (ACORTE)
+    let modInfoCache = {}, acorteCache = {}, corteXCache = {}, acorteDtCache = {}, amaxCache = {};   // amaxCache: id -> {a,t} máxima real (FW 4.3.0) · acorteDtCache: s del máximo respecto del corte (FW 4.0.4)
       // corteXCache: id -> {a,t,tm} corte EXACTO (FW 4.0.1)
       // id -> {id,ver,huella,rearme,altcorte,tmotor,medir} / altura de corte (m)
     let motivoActual = 0;      // motivo del vuelo mostrado
@@ -1362,6 +1408,8 @@
 
     function setEstado(conectado) {
       conectadoBT = conectado;
+      modVerReset();
+      if (!conectado) conectando = conexionPedidos = false;
       if (!conectado) { descFin(new Error('desconectado')); opLimpiar(); saludando = false; panelOcupado(false); if (resolverHola) { const r = resolverHola; r('desc'); } }   // 4.0.14: ninguna operación queda "en curso" tras desconectar
       if (!conectado && borrandoTodos) delConexionPerdida();
       if (!conectado) delCancelarConfirm();   // confirmación de borrar-todos abierta: se cancela al desconectar
@@ -1596,6 +1644,8 @@
 
     async function conectar() {
       if (!navigator.bluetooth) { mostrarAviso(t('av_nobt'), 'var(--warn)'); return; }
+      let con = null;                                         // número de ESTA conexión (4.4.0)
+      const vieja = () => con !== null && con !== modConn;    // se cortó (y quizás ya hay otra): esta secuencia no toca nada más
       try {
         mostrarAviso(t('av_buscando'), '');
         device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }], optionalServices: [SVC] });
@@ -1610,6 +1660,7 @@
         try { chOta = await svc.getCharacteristic(CH_OTA); } catch (e) { chOta = null; }   // OTA solo si el fw lo soporta
         saludando = true; holaOkConn = false; holaReintentado = false;   // 4.0.14: nada sale hacia la placa hasta terminar el saludo
         setEstado(true);
+        con = modConn;
         panelOcupado(true);
         mostrarAviso('', '');
         log('Conectado.');
@@ -1617,21 +1668,28 @@
         // si llegan dos juntos, el segundo pisa al primero (así se perdía el GETCFG al
         // conectar y quedaban vacíos el estado del equipo y la configuración).
         // Orden: LIST -> (espera FLIGHTS_END) -> GETCFG con reintento -> GETFS.
-        conectando = true;
+        conectando = conexionPedidos = true;
         modo = null;
         try {
           let sigue = false;
-          try { sigue = await saludarPlaca(); } finally { saludando = false; panelOcupado(false); }
-          if (!sigue) return;   // 4.0.14: la placa pide una web más nueva -> no se manda nada más
+          try { sigue = await saludarPlaca(); } finally { if (!vieja()) { saludando = false; panelOcupado(false); } }
+          if (vieja()) return;
+          if (!sigue) { conexionPedidos = false; return; }   // 4.0.14: la placa pide una web más nueva -> no se manda nada más
           const pl = esperarLista();
           await pedirLista();
           await pl;
           await sleep(150);
+          if (vieja()) return;
           await pedirConfigSeguro();
-        } finally { conectando = false; skelQuitar(); }   // pase lo que pase con el pedido de config, se saca el skeleton
+        } finally { if (!vieja()) { conectando = false; skelQuitar(); } }   // pase lo que pase con el pedido de config, se saca el skeleton
         await sleep(150);
+        if (vieja()) return;
         await pedirFS();
+        await sleep(400);
+        if (!vieja()) conexionPedidos = false;
       } catch (e) {
+        if (vieja() && conectadoBT) return;   // ya hay otra conexión: el error es de la anterior
+        conexionPedidos = false;
         skelQuitar();
         mostrarAviso(t('av_noconn_pre') + e.message + t('av_noconn_suf'), 'var(--err)');
         log('Error: ' + e.message);
@@ -1679,11 +1737,11 @@
         case 'FLIGHTS_START': modo = 'list';   flightsTmp = []; idsProtegidos = null; listaIniciada = true; return;
         case 'FLIGHTS_END':   if (listasPendientes > 0) listasPendientes--; if (!listasPendientes) listaEnCurso = 0; flights = flightsTmp.slice(); renderLista(); log(`Lista: ${flights.length} vuelos`); if (!borrandoTodos && !conectando) pedirFS(); if (resolverLista && listaIniciada) { const r = resolverLista; resolverLista = null; r(true); } return;  // refresca memoria; resuelve borrado en cadena
         case 'START':         if (!descActiva) { log('START sin descarga activa (ignorado)'); return; }
-                              modo = 'flight'; registrosDl = []; motivoTmp = 0; modInfoTmp = null; acorteTmp = null; corteXTmp = null; acorteDtTmp = null; descTocar(); actualizarProgreso(); return;
+                              modo = 'flight'; registrosDl = []; motivoTmp = 0; modInfoTmp = null; acorteTmp = null; corteXTmp = null; acorteDtTmp = null; amaxTmp = null; descTocar(); actualizarProgreso(); return;
         case 'END': {         // 4.0.14: el vuelo se guarda con el id de la descarga ACTIVA (serializada), no con selectedId
           if (!descActiva || modo !== 'flight') { log('END sin descarga en curso (ignorado)'); return; }   // END tardío de una descarga vencida
           const did = descActiva.id;
-          $('cargando').classList.add('hidden'); vuelosCache[did] = registrosDl.slice(); motivoCache[did] = motivoTmp; modInfoCache[did] = modInfoTmp; acorteCache[did] = acorteTmp; corteXCache[did] = corteXTmp; acorteDtCache[did] = acorteDtTmp;
+          $('cargando').classList.add('hidden'); vuelosCache[did] = registrosDl.slice(); motivoCache[did] = motivoTmp; modInfoCache[did] = modInfoTmp; acorteCache[did] = acorteTmp; corteXCache[did] = corteXTmp; acorteDtCache[did] = acorteDtTmp; amaxCache[did] = amaxTmp;
           log(`Vuelo ${did}: ${registrosDl.length} registros`);
           if (did === selectedId) { registros = registrosDl.slice(); esperados = registros.length; renderDetalle(); }
           descFin(); return;
@@ -1722,6 +1780,11 @@
         const q = txt.substring(7).split('|');
         acorteTmp = parseFloat(q[0]); if (isNaN(acorteTmp)) acorteTmp = null;
         acorteDtTmp = (q.length > 1 && q[1] !== '' && !isNaN(parseFloat(q[1]))) ? parseFloat(q[1]) : null;
+        return;
+      }
+      if (modo === 'flight' && txt.startsWith('AMAX:')) {   // FW 4.3.0: máxima real "<m>|<t s>" (t vacío = no disponible)
+        const q = txt.substring(5).split('|').map(parseFloat);
+        amaxTmp = isNaN(q[0]) ? null : { a: q[0], t: q.length > 1 && !isNaN(q[1]) ? q[1] : null };
         return;
       }
       if (modo === 'list') {
@@ -1770,18 +1833,23 @@
       try { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(payload))); huella = [...h.slice(0, 2)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase(); } catch (e) {}
       return { archivo, texto: tx, d, huella };
     }
+    // Lee los mods publicados. completa = false si algún archivo de la lista no se pudo leer.
+    async function bajarModsGit() {
+      const pedir = async (u) => {   // cada pedido, 10 s como mucho (con señal mala no queda colgado)
+        const ac = new AbortController(), to = setTimeout(() => ac.abort(), 10000);
+        try { const x = await fetch(MODS_URL + u + '?t=' + Date.now(), { cache: 'no-store', signal: ac.signal }); if (!x.ok) throw new Error('HTTP ' + x.status); return await x.text(); }
+        finally { clearTimeout(to); }
+      };
+      const idx = JSON.parse(await pedir('index.json'));
+      if (!idx || !Array.isArray(idx.mods)) throw new Error('index.json');
+      const res = await Promise.all(idx.mods.map(async a => { try { return await parseMod(a, await pedir(encodeURIComponent(a))); } catch (e) { return null; } }));
+      const lista = res.filter(Boolean);
+      return { lista, completa: lista.length === idx.mods.length };
+    }
     async function cargarModsGit() {
       $('modOrigen').textContent = '…';
       try {
-        const r = await fetch(MODS_URL + 'index.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const idx = await r.json();
-        const lista = [];
-        for (const a of (idx.mods || [])) {
-          const rr = await fetch(MODS_URL + encodeURIComponent(a) + '?t=' + Date.now(), { cache: 'no-store' });
-          if (!rr.ok) continue;
-          const m = await parseMod(a, await rr.text()); if (m) lista.push(m);
-        }
+        const { lista } = await bajarModsGit();
         modsDisp = lista;
         try { localStorage.setItem(MODS_CACHE, JSON.stringify(lista.map(m => ({ archivo: m.archivo, texto: m.texto })))); } catch (e) {}
         modOrigen = ['mod_origen_git', lista.length];
@@ -1797,26 +1865,44 @@
       modsDisp.sort((a, b) => (a.d.nombre || '').localeCompare(b.d.nombre || ''));
       renderMods();
     }
+    // Alturas que muestra el OLED según el mod: pantalla final y pantalla inicial (último vuelo)
+    function alturasMod(d) {
+      const lista = v => String(v).split(',').map(x => x.trim()).filter(x => x && x !== 'NO');
+      const fin = d.pfinal !== '1' ? []
+        : d.finales !== undefined ? lista(d.finales)
+        : [d.final !== '1' ? 'MAX' : d.medir === '1' ? 'ZOOM' : 'CORTE'];
+      const ini = d.inicio !== undefined ? lista(d.inicio) : fin;
+      return { fin, ini, iniSeg: d.inicio !== undefined ? d.inicio_s || '1' : '1' };
+    }
     // Resumen automático del mod, en el idioma elegido (es / en)
     function resumenMod(m) {
       const d = m.d, si = v => v === '1', b = x => '<b>' + escHtml(x) + '</b>', en = getLang() === 'en';
       const L = [];
       L.push(b(d.nombre || m.archivo) + ' · v' + escHtml(d.ver) + ' · ' + t('mod_huella') + ' ' + b(m.huella));
       if (d.desc) L.push('<span style="opacity:.8">' + escHtml(d.desc) + '</span>');
+      const al = alturasMod(d);
+      const nombres = en ? { CORTE: 'cut altitude', MAX: 'maximum altitude', ZOOM: 'ALT FAI' }
+                         : { CORTE: 'altura de corte', MAX: 'altura máxima', ZOOM: 'ALT FAI' };
+      // un nombre desconocido se muestra tal cual (b() lo escapa)
+      const ver = l => l.map(x => b(Object.prototype.hasOwnProperty.call(nombres, x) ? nombres[x] : x)).join(', ');
       if (en) {
         L.push('Motor: ' + (si(d.ctiempo) ? 'cuts at ' + b(d.tmotor + ' s') : b('no time cut')));
         L.push('Altitude: ' + (si(d.corte) ? 'cuts at ' + b(d.altcorte + ' m') : b('no altitude cut')));
-        L.push('Cut altitude: ' + (si(d.medir) ? b('the maximum') + ' from motor start up to ' + b(d.medir_s + ' s after') + ' the motor cuts' : 'recorded ' + b('at the instant') + ' the motor cuts'));
+        L.push('Cut altitude: recorded ' + b('at the instant') + ' the motor cuts');
+        if (si(d.medir)) L.push('ALT FAI: ' + b('the maximum') + ' from motor start up to ' + b(d.medir_s + ' s after') + ' the motor cuts');
         L.push('Restart: ' + (si(d.rearme) ? b('allowed') + ' after ' + escHtml(d.espera || '10') + ' s (flight VOID)' : b('not allowed') + ' (motor locked until restart)'));
-        L.push('Final screen: ' + (si(d.pfinal) ? 'shows the ' + b(si(d.final) ? 'cut altitude' : 'maximum altitude') : b('not shown')));
+        L.push('Final screen: ' + (al.fin.length ? 'shows ' + ver(al.fin) + (al.fin.length > 1 ? ' · changes every ' + b((d.rota_s || '3') + ' s') : '') : b('not shown')));
+        L.push('Start screen (last flight): ' + (al.ini.length ? 'alternates ' + b('ARMADO') + ' with ' + ver(al.ini) + ' every ' + b(al.iniSeg + ' s') : 'only ' + b('ARMADO')));
         L.push('Splash: ' + b(d.splash || '') + (d.splash2 ? ' / ' + escHtml(d.splash2) : ''));
         L.push('<span style="opacity:.7">Requires firmware ' + escHtml(d.fwmin || '4.0.0') + ' or newer</span>');
       } else {
         L.push('Motor: ' + (si(d.ctiempo) ? 'corta a los ' + b(d.tmotor + ' s') : b('no corta por tiempo')));
         L.push('Altura: ' + (si(d.corte) ? 'corta a los ' + b(d.altcorte + ' m') : b('no corta por altura')));
-        L.push('Altura de corte: ' + (si(d.medir) ? 'la ' + b('máxima') + ' desde que arranca el motor hasta ' + b(d.medir_s + ' s después') + ' de que corta' : 'se registra ' + b('en el instante') + ' en que corta el motor'));
+        L.push('Altura de corte: se registra ' + b('en el instante') + ' en que corta el motor');
+        if (si(d.medir)) L.push('ALT FAI: la ' + b('máxima') + ' desde que arranca el motor hasta ' + b(d.medir_s + ' s después') + ' de que corta');
         L.push('Rearranque: ' + (si(d.rearme) ? b('permitido') + ' tras ' + escHtml(d.espera || '10') + ' s (vuelo NULO)' : b('no permitido') + ' (motor bloqueado hasta reiniciar)'));
-        L.push('Pantalla final: ' + (si(d.pfinal) ? 'muestra la ' + b(si(d.final) ? 'altura de corte' : 'altura máxima') : b('no se muestra')));
+        L.push('Pantalla final: ' + (al.fin.length ? 'muestra ' + ver(al.fin) + (al.fin.length > 1 ? ' · cambia cada ' + b((d.rota_s || '3') + ' s') : '') : b('no se muestra')));
+        L.push('Pantalla inicial (último vuelo): ' + (al.ini.length ? 'alterna ' + b('ARMADO') + ' con ' + ver(al.ini) + ' cada ' + b(al.iniSeg + ' s') : 'solo ' + b('ARMADO')));
         L.push('Splash: ' + b(d.splash || '') + (d.splash2 ? ' / ' + escHtml(d.splash2) : ''));
         L.push('<span style="opacity:.7">Requiere firmware ' + escHtml(d.fwmin || '4.0.0') + ' o superior</span>');
       }
@@ -1824,6 +1910,8 @@
     }
     function modSeleccionado() { const v = $('selMod').value; return modsDisp.find(m => m.archivo === v) || null; }
     function modEsElCargado(m) { return !!m && esFw4() && !!cfg.MOD && cfg.MODHUELLA === m.huella; }
+    // fwmin mínimo que la placa le exige al mod (FW 4.3.0+). Si el dato se perdió por BLE, vale el de la 4.3.0; FW anterior: null
+    function modMinimo() { return validaVer(cfg.MODMIN) ? cfg.MODMIN : (cfg.VERSION && cmpVer(cfg.VERSION, '4.3.0') >= 0 ? '4.3.0' : null); }
     function renderMods() {
       const sel = $('selMod'), prev = sel.value;
       if (modOrigen) $('modOrigen').textContent = t(modOrigen[0]).replace('{n}', modOrigen[1]);
@@ -1839,7 +1927,7 @@
       if (!conectadoBT || !cfg.VERSION) $('modCargado').textContent = '–';
       else if (!esFw4()) $('modCargado').textContent = t('mod_fw3').replace('{v}', cfg.VERSION);
       else if (cfg.MOD) $('modCargado').innerHTML = t('mod_cargado') + ' <b>' + escHtml(cfg.MODNOMBRE || cfg.MOD) + '</b> · v' + escHtml(cfg.MODVER || '?') + ' · ' + t('mod_huella') + ' <b>' + escHtml(cfg.MODHUELLA || '----') + '</b>';
-      else $('modCargado').innerHTML = '<span style="color:var(--warn)">' + t('mod_nada') + '</span>';
+      else $('modCargado').innerHTML = '<span style="color:var(--warn)">' + (cfg.MODVIEJO ? t('mod_viejo_c') + ' <b>' + escHtml(cfg.MODVIEJO) + '</b>' : t('mod_nada')) + '</span>';
       // resumen + botón
       const m = modSeleccionado();
       $('modRes').classList.toggle('hidden', !m);
@@ -1848,6 +1936,7 @@
       if (m && conectadoBT) {
         if (!esFw4()) { ok = false; nota = t('mod_req_fw4'); }
         else if (cfg.VERSION && cmpVer(cfg.VERSION, m.d.fwmin || '4.0.0') < 0) { ok = false; nota = t('mod_req_fwmin').replace('{v}', m.d.fwmin); }
+        else if (modMinimo() && cmpVer(m.d.fwmin || '0.0.0', modMinimo()) < 0) { ok = false; nota = t('mod_viejo_n').replace('{v}', modMinimo()); }
         else if (modEsElCargado(m)) { ok = false; nota = t('mod_ya'); }
       }
       $('btnCargarMod').disabled = !ok;
@@ -1873,8 +1962,8 @@
     // Carga del mod (protocolo FW 4.0): MOD_BEGIN:<bytes> -> MOD_READY · MOD_DATA:<base64> -> MOD_ACK:<n> · MOD_END -> MOD_OK | MOD_FAIL:<motivo>
     function esperarMod(prefijos, ms) {
       return new Promise((res, rej) => {
-        const to = setTimeout(() => { modOnMsg = null; rej(new Error('la placa no respondió')); }, ms);
-        modOnMsg = (m) => {
+        const to = setTimeout(() => { if (modOnMsg === cb) modOnMsg = null; rej(new Error('la placa no respondió')); }, ms);   // solo borra SU espera
+        const cb = modOnMsg = (m) => {
           if (m.startsWith('MOD_FAIL')) { clearTimeout(to); modOnMsg = null; rej(new Error(m.substring(9) || 'rechazado')); return; }
           if (prefijos.some(p => m.startsWith(p))) { clearTimeout(to); modOnMsg = null; res(m); }
         };
@@ -1891,6 +1980,74 @@
       w = esperarMod(['MOD_OK'], 6000); await enviar('MOD_END'); await w;
       log('Mod cargado: ' + m.archivo + ' (huella ' + m.huella + ')');
     }
+    // ---- Web 4.4.0: ¿el mod de la placa es el publicado para su categoría? ----
+    // Se compara la HUELLA con la del mod publicado del mismo id, una vez por conexión y con la lista recién bajada.
+    // Distinto (más viejo o más nuevo) y la placa lo soporta: cartel + configuración bloqueada. Los vuelos se pueden bajar.
+    // Sin internet o sin datos seguros NUNCA se bloquea.
+    let modConn = 0;            // número de conexión: descarta respuestas de una conexión anterior
+    let modVerConn = -1;        // conexión para la que ya se pidió la lista
+    let modVer = { est: '', pub: null };   // est: '' | 'ok' | 'distinto' | 'fw' | 'nopub' | 'nored' | 'incomp'
+    let modVerCerrado = false;  // el usuario eligió bajar los vuelos primero
+    let modVerEnviando = false, modVerListo = false;   // cargando el mod / ya se cargó (la placa se reinicia)
+    function modBloqueo() { return conectadoBT && modVer.est === 'distinto' && !modVerListo; }
+    function modVerReset() { modConn++; modVer = { est: '', pub: null }; modVerCerrado = modVerEnviando = modVerListo = false; $('modVerMsg').textContent = ''; }
+    function compararMod(lista, completa) {
+      const hOk = h => /^[0-9A-F]{4}$/i.test(h || '');
+      if (!hOk(cfg.MODHUELLA)) return { est: 'nored', pub: null };
+      const mios = lista.filter(m => m.d.id === cfg.MOD);
+      if (!mios.length) return { est: completa ? 'nopub' : 'nored', pub: null };
+      const igual = mios.find(m => m.huella.toUpperCase() === cfg.MODHUELLA.toUpperCase());
+      if (igual) return { est: 'ok', pub: igual };
+      if (!completa) return { est: 'nored', pub: null };   // lista incompleta: no se puede asegurar nada
+      const val = mios.filter(m => hOk(m.huella)).sort((a, b) => (+b.d.ver || 0) - (+a.d.ver || 0));
+      if (!val.length) return { est: 'nored', pub: null };
+      const min = modMinimo(), sirve = val.find(m => cmpVer(cfg.VERSION, m.d.fwmin || '4.0.0') >= 0 && (!min || cmpVer(m.d.fwmin || '0.0.0', min) >= 0));
+      if (sirve) return { est: 'distinto', pub: sirve };
+      const fw = val.find(m => cmpVer(cfg.VERSION, m.d.fwmin || '4.0.0') < 0);
+      return fw ? { est: 'fw', pub: fw } : { est: 'incomp', pub: null };   // el publicado es más viejo de lo que acepta la placa: no hay a qué cambiar
+    }
+    async function verificarMod() {
+      if (!conectadoBT || !esFw4() || placaBloqueada || webViejaBloq || !cfgCompleta() || !cfg.MOD || modVerConn === modConn) return;
+      const con = modConn; modVerConn = con;
+      let res;
+      try { const g = await bajarModsGit(); if (con !== modConn) return; res = compararMod(g.lista, g.completa); }
+      catch (e) { if (con !== modConn) return; res = { est: 'nored', pub: null }; log('Mod: no se pudo verificar contra el publicado (' + e.message + ')'); }
+      while (hayOp()) { await sleep(200); if (con !== modConn) return; }   // con un guardado (u otra operación) en curso, se aplica al terminar
+      modVer = res;
+      if (res.pub) log('Mod ' + cfg.MOD + ': placa ' + cfg.MODHUELLA + ', publicado ' + res.pub.huella + ' -> ' + res.est);
+      aplicarUpdUI();   // configuración, franja y cartel
+    }
+    function renderModVer() {
+      const e = conectadoBT ? modVer.est : '', p = modVer.pub, nom = escHtml(cfg.MODNOMBRE || cfg.MOD || '');
+      const nota = $('modVerNota');
+      nota.classList.toggle('hidden', !['ok', 'nored', 'incomp'].includes(e));
+      nota.textContent = ['ok', 'nored', 'incomp'].includes(e) ? t('mv_' + e) : '';
+      nota.style.color = e === 'ok' ? 'var(--ok)' : 'var(--warn)';
+      const blq = modBloqueo(), tapado = updBloqueo || webViejaBloq || placaBloqueada;   // la actualización obligatoria va primero
+      $('modVerBan').classList.toggle('hidden', tapado || !(blq || e === 'fw' || e === 'nopub'));
+      $('btnModVerAbrir').classList.toggle('hidden', !blq);
+      const txt = k => t(k).replace('{n}', () => nom).replace('{a}', () => escHtml(cfg.MODHUELLA)).replace('{b}', () => p ? p.huella : '').replace('{v}', () => p ? escHtml(p.d.fwmin) : '');
+      if (blq) { $('modVerBanT').textContent = t('mv_t'); $('modVerBanB').innerHTML = txt('mv_b'); }
+      else if (e === 'fw')    { $('modVerBanT').textContent = t('mv_fw_t'); $('modVerBanB').innerHTML = txt('mv_fw_b'); }
+      else if (e === 'nopub') { $('modVerBanT').textContent = t('mv_np_t'); $('modVerBanB').innerHTML = txt('mv_np_b'); }
+      const abierto = blq && !tapado && !modVerCerrado && $('otaModal').classList.contains('hidden');
+      if (abierto) { $('modVerTxt').innerHTML = txt('mv_b'); $('modVerRes').innerHTML = resumenMod(p); }
+      $('modVerModal').classList.toggle('hidden', !abierto);
+      for (const id of ['btnModVerOk', 'btnModVerVuelos', 'btnModVerDesc']) $(id).disabled = modVerEnviando;
+    }
+    $('btnModVerAbrir').onclick = $('btnModVerAbrir2').onclick = () => { modVerCerrado = false; $('modVerMsg').textContent = ''; renderModVer(); };
+    $('btnModVerVuelos').onclick = () => { modVerCerrado = true; renderModVer(); };
+    $('btnModVerDesc').onclick = () => cerrarSesion();
+    holdConfirm($('btnModVerOk'), async () => {
+      if (!modBloqueo() || modVerEnviando || updBloqueo) return;
+      if (conectando || conexionPedidos || hayOp() || opBorrando || borrandoTodos) { $('modVerMsg').textContent = t('mv_ocupada'); return; }
+      const con = modConn, m = modVer.pub;
+      modVerEnviando = true; $('modVerMsg').textContent = t('mod_enviando'); renderModVer();
+      const ok = await cargarModEnPlaca(m);
+      if (con !== modConn) return;   // se desconectó: el estado ya se reinició
+      modVerEnviando = false; modVerListo = ok; $('modVerMsg').textContent = '';
+      aplicarUpdUI();
+    });
     let modPendiente = null;
     $('btnCargarMod').onclick = () => {
       if (updBloqueo) { avisoUpdBloqueo(); return; }   // 4.0.13
@@ -1916,21 +2073,28 @@
       $('modModal').classList.add('hidden');
       const m = modPendiente; modPendiente = null; if (!m) return;
       if (updBloqueo) { avisoUpdBloqueo(); return; }   // 4.0.13
+      await cargarModEnPlaca(m);
+    });
+    // Manda el mod y avisa el resultado. Devuelve true si la placa lo aceptó (se reinicia sola).
+    async function cargarModEnPlaca(m) {
       $('modNota').style.color = ''; $('modNota').textContent = t('mod_enviando');
-      const opMod = opIni('mod', 120000);
+      const opMod = opIni('mod', 120000), con = modConn;
       try {
         await enviarMod(m);
         $('modNota').textContent = '';
         avisoMod(t('av_ok_t'), t('av_ok_b'), true);
+        return true;
       } catch (err) {
         const mot = String(err.message || '');
         log('Error mod: ' + mot);
+        if (con !== modConn && conectadoBT) return false;   // ya hay otra conexión: el error es de la anterior
         $('modNota').textContent = '';
         if (mot.startsWith('FW:'))               avisoMod(t('av_fw_t'), t('av_fw_b'), false);
         else if (mot.indexOf('respondió') >= 0)  avisoMod(t('av_nr_t'), t('av_nr_b'), false);
         else                                     avisoMod(t('av_inv_t'), t('av_inv_b'), false);
+        return false;
       } finally { opFin(opMod); }
-    });
+    }
     cargarModsGit();
 
     // ---- Acciones ----
@@ -1943,15 +2107,17 @@
     function esperarCfg(ms) {
       return new Promise(res => {
         resolverCfg = res;
-        setTimeout(() => { if (resolverCfg === res) { resolverCfg = null; res(false); } }, ms);
+        setTimeout(() => { if (resolverCfg === res) resolverCfg = null; res(false); }, ms);   // siempre resuelve: ninguna espera vieja queda colgada
       });
     }
     function cfgCompleta() { return !!cfg.VERSION && cfg.BARO !== undefined; }   // mismo criterio para pedirConfigSeguro y para confirmar la OTA
     async function pedirConfigSeguro() {
-      for (let i = 1; i <= 3 && conectadoBT; i++) {
+      const con = modConn;
+      for (let i = 1; i <= 3 && conectadoBT && con === modConn; i++) {
         const w = esperarCfg(3000);
         await pedirConfig();
         const llego = await w;
+        if (con !== modConn) return false;   // cambió la conexión mientras se esperaba
         if (llego && cfgCompleta()) return true;
         log(`⚠️ GETCFG ${llego ? 'incompleto' : 'sin respuesta'} (intento ${i}/3) → reintentando…`);
         await sleep(300);
@@ -2266,7 +2432,7 @@
       const dg = (cfg.DIAG || '').split(',').map(s => s.trim()).filter(Boolean);
       const dEl = $('eeDiag');
       if (dg.length) {
-        dEl.innerHTML = t('ee_diag') + ' <b>' + dg.map(c => escHtml(/^[1-5]$/.test(c) ? t('diag_' + c) : 'E' + c)).join(' · ') + '</b> <span style="opacity:.8">' + t('ee_diag_nota') + '</span>';
+        dEl.innerHTML = t('ee_diag') + ' <b>' + dg.map(c => escHtml(/^[1-5]$/.test(c) ? t(c === '4' && cfg.MODVIEJO ? 'diag_4v' : 'diag_' + c) : 'E' + c)).join(' · ') + '</b> <span style="opacity:.8">' + t('ee_diag_nota') + '</span>';
         dEl.classList.remove('hidden');
       } else dEl.classList.add('hidden');
       // 3) Memoria de vuelos: % ocupado (discreto < 80%; aviso desde 80% con la explicación de la auto-purga)
@@ -2364,7 +2530,7 @@
       const armado = baroOk && rxOk && !diag.includes('2') && !diag.includes('3') && !diag.includes('5');   // con E2 (mínimo), E3 (memoria) o E5 (sin LCD, FW < 4.1.0) no vuela
       $('eeArmado').textContent = armado ? 'ARMADO' : 'DESARMADO';
       $('eeArmado').style.color = armado ? 'var(--ok)' : 'var(--warn)';
-      if (esFw4() && !cfg.MOD) { $('eeArmado').textContent = 'E4 · SIN MOD'; $('eeArmado').style.color = 'var(--warn)'; }
+      if (esFw4() && !cfg.MOD) { $('eeArmado').textContent = t(cfg.MODVIEJO ? 'diag_4v' : 'diag_4'); $('eeArmado').style.color = 'var(--warn)'; }
       // Web 4.2.0: SOLO firmware 4.0+ (las placas sin pantalla vuelan desde el FW 4.1.0). Con firmware 3.x se bloquea el panel
       // y se ofrece pasarla a la 4.x por OTA (las placas SIN pantalla, solo a 4.1.0 o superior).
       const motivos = [];
@@ -2386,6 +2552,11 @@
       $('bloqBan').classList.toggle('hidden', !placaBloqueada);
       if (placaBloqueada) { $('panel').classList.add('hidden'); $('estadoEquipo').classList.add('hidden'); $('fwModo').classList.add('hidden'); log('Placa bloqueada para la web 4.0: ' + motivos.join(' / ').replace(/<[^>]+>/g, '')); }
       $('sinModBan').classList.toggle('hidden', !(conectadoBT && !placaBloqueada && esFw4() && !cfg.MOD));
+      // Mod viejo (FW 4.3.0+): el mismo cartel con otro texto (se cambia la clave i18n para que siga al idioma)
+      const kT = cfg.MODVIEJO ? 'sm_t_v' : 'sm_t', kB = cfg.MODVIEJO ? 'sm_b_v' : 'sm_b';
+      const bT = $('sinModBan').querySelector('[data-i18n^="sm_t"]'), bB = $('sinModBan').querySelector('[data-i18n-html]');
+      bT.setAttribute('data-i18n', kT); bT.textContent = t(kT);
+      bB.setAttribute('data-i18n-html', kB); bB.innerHTML = t(kB);
       renderMods();
       $('cfgLcd').textContent     = (cfg.LCD === '1') ? 'Sí' : (cfg.LCD === '0' ? 'No' : '–');   // soporte OLED
       $('sub').dataset.piloto = cfg.PILOTO || '';
@@ -2405,6 +2576,7 @@
         updCfgListo = true;
         if (otaPendConfirmar && cfgCompleta() && (!otaVerEsperada || cmpVer(cfg.VERSION, otaVerEsperada) >= 0)) { otaPendConfirmar = false; otaVerEsperada = null; }
       }
+      verificarMod();   // 4.4.0: ¿es el mod publicado para esta categoría?
       if (typeof chequeoUpdConexion === 'function') chequeoUpdConexion();   // al conectar: compara Web + FW (si hay internet)
     }
 
@@ -2434,7 +2606,7 @@
                           '<span class="v">v' + escHtml(cfg.MODVER || '?') + '</span>' +
                           '<span class="h"><i>' + t('mod_huella') + '</i>' + escHtml(cfg.MODHUELLA || '----') + '</span>';
         } else {
-          tag.className = 'fwmodo sinmod'; tag.innerHTML = (getLang() === 'en' ? 'NO MOD' : 'SIN MOD') + ' <small>' + (getLang() === 'en' ? 'load a category' : 'cargá una categoría') + '</small>';
+          tag.className = 'fwmodo sinmod'; tag.innerHTML = (cfg.MODVIEJO ? (getLang() === 'en' ? 'OLD MOD' : 'MOD VIEJO') : (getLang() === 'en' ? 'NO MOD' : 'SIN MOD')) + ' <small>' + (getLang() === 'en' ? 'load a category' : 'cargá una categoría') + '</small>';
         }
         box.classList.remove('hidden'); return;
       }
@@ -2476,7 +2648,7 @@
 
     async function guardarConfig() {
       const msg = $('cfgMsg');
-      if (updBloqueo) { avisoUpdBloqueo(); return; }   // 4.0.13: configuración bloqueada por actualización pendiente
+      if (updBloqueo || modBloqueo()) { avisoUpdBloqueo(); return; }   // 4.0.13: configuración bloqueada por actualización pendiente
       if (!validarPines()) {
         msg.textContent = t('cfg_pins_err'); msg.style.color = 'var(--err)';
         return;
@@ -2805,15 +2977,16 @@
     function renderDetalle() {
       if (!registros.length) { $('detalle').classList.add('hidden'); return; }
       motivoActual = motivoCache[selectedId] || 0;   // motivo del 1er corte (de la cabecera del vuelo)
-      const max = Math.max(...registros.map(r => r.a));
       $('dTitulo').textContent = `${t('flight_word')} ${selectedId}`;
-      $('stMax').textContent = max;   // stDur/stDurLbl los setea dibujarGrafico (tiempo de vuelo o duración)
       // Web 4.0: mod con que se voló + altura de corte (vienen de la cabecera VLO3)
-      const mi = modInfoCache[selectedId], ac = acorteCache[selectedId];
+      const mi = modInfoCache[selectedId], md = medidasVuelo(selectedId);
       $('dMod').classList.toggle('hidden', !mi);
       if (mi) $('dMod').innerHTML = '🏷️ <b style="color:var(--txt)">' + escHtml(nombreModVuelo(mi)) + '</b> · v' + escHtml(mi.ver) + ' · ' + t('mod_huella') + ' ' + escHtml(mi.huella);
-      $('stACorteWrap').classList.toggle('hidden', ac == null);
-      if (ac != null) { $('stACorte').textContent = ac.toFixed(1); $('stACorteNota').textContent = '(' + textoMedir(mi) + ')'; }
+      // Alturas: SOLO las que midió la placa. Sin el dato (FW viejo) no se muestra nada: la web no estima.
+      const poner = (caja, id, v) => { $(caja).classList.toggle('hidden', v == null); if (v != null) $(id).textContent = v.toFixed(1); };
+      poner('stMaxWrap', 'stMax', md.max); poner('stACorteWrap', 'stACorte', md.corte); poner('stZoomWrap', 'stZoom', md.zoom);
+      $('stZoomNota').textContent = md.sube != null ? `(+${md.sube.toFixed(1)} m)` : '';
+      // stDur/stDurLbl los setea dibujarGrafico (tiempo de vuelo o duración)
       // "Limpiar zona muerta" y "Colorear por motor" arrancan ACTIVOS (checked por
       // defecto) y respetan la elección del usuario entre vuelos (no se resetean acá).
       tView = null;               // el recorte lo aplica dibujarGrafico según chkZona
@@ -2837,8 +3010,6 @@
       return { min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step, step };
     }
 
-    // Tolerancia (m) para el fin de la trepada por inercia (anti-ruido del baró).
-    const ZOOM_TOL_M = 0.2;
     // Detección de aterrizaje (tiempo de vuelo en planeo): "quieto cerca del piso".
     // Detección del ATERRIZAJE por forma de la curva (descenso sostenido → estabilización).
     // NO depende de altura=0 (el baró tiene ruido/deriva). Todo configurable (code, no UI).
@@ -3050,7 +3221,8 @@
       // Eje Y arranca en 0: NUNCA se muestra zona negativa (la curva se dibuja clampeada a ≥0).
       // OJO: es SOLO para el dibujo; la detección, altura máx, stats y análisis usan la altura REAL (r.a).
       let aMin = 0;
-      let aMax = Math.max(...registros.map(r => r.a));
+      const md = medidasVuelo(selectedId);    // las alturas medidas pueden superar a la mejor muestra grabada
+      let aMax = Math.max(...registros.map(r => r.a), md.max || 0, md.zoom || 0, md.corte || 0);
       if (aMax < 1) aMax = 1;                 // rango mínimo si el vuelo casi no sube
       const escY = escalaLinda(aMin, aMax, 5);
       const yMin = Math.max(escY.min, -5), yMax = escY.max, yStep = escY.step;   // piso duro en -5 m
@@ -3257,7 +3429,7 @@
         // limitador) NO cuenta como ON->OFF->ON = falso "VUELO NULO". Un rearranque REAL
         // es sostenido (varias muestras) -> sobrevive el debounce y sí se marca NULO.
         const DEB = 2;
-        let cutIdx = -1, arranques = 0;
+        let arranques = 0;
         let estOn = false;             // estado de motor CONFIRMADO
         let cand = false, candN = 0;   // estado candidato + muestras seguidas en ese estado
         for (let i = 0; i < registros.length; i++) {
@@ -3266,64 +3438,27 @@
           if (raw !== estOn && candN >= DEB) {              // cambio de estado confirmado
             estOn = raw;
             if (estOn) arranques++;                         // arranque confirmado
-            else if (cutIdx < 0) cutIdx = i - (DEB - 1);    // 1er corte: primera muestra del OFF
           }
         }
-        if (cutIdx < 0) cutIdx = -1;
         const huboRearranque = arranques >= 2;
-        // CORTE EXACTO (FW 4.0.1): tiempo y altura REALES del corte (no la 1ra muestra con motor
-        // apagado, que con muestreo de 1 s cae hasta 1 s después). Sin el dato: como antes.
-        const cx = corteXCache[selectedId] || null;
-        const tCut = (cutIdx >= 0) ? ((cx && cx.t != null) ? cx.t : registros[cutIdx].t) : null;
-        const aCutReal = (cutIdx >= 0) ? ((cx && cx.a != null) ? cx.a : registros[cutIdx].a) : null;
-        // ALTURA DE CORTE "medir_s después" (mods tipo F5J): 2da marca en corte REAL + medir_s
-        // (del archivo mod, MODINFO) con la altura EXACTA que midió el FW (ACORTE). Etiqueta "<MOD> ALT".
-        {
-          const miA = modInfoCache[selectedId], acA = acorteCache[selectedId];
-          if (cutIdx >= 0 && miA && miA.medir > 0 && acA != null && !isNaN(acA)) {
-            const CF = '#1b1b1b';
-            // Fin de la ventana = corte + N s. El PUNTO va donde estuvo la altura MÁXIMA de la ventana
-            // (FW 4.0.4 manda su momento respecto del corte); vuelos viejos: en el fin de la ventana.
-            const dtA = acorteDtCache[selectedId];
-            const tA = tCut + miA.medir, xa = X(tA);
-            const tP = (dtA != null) ? tCut + dtA : tA, xp = X(tP), ya = Y(Math.max(0, acA));
-            if (xa >= mL - 0.5 && xa <= mL + plotW + 0.5) {
-              svg += `<line x1="${xa}" y1="${mT}" x2="${xa}" y2="${mT + plotH}" stroke="${CF}" stroke-width="0.8" stroke-dasharray="3 2"/>`;
-              svg += `<path d="M${xa - 3.2},${mT + plotH} L${xa + 3.2},${mT + plotH} L${xa},${mT + plotH - 5.5} Z" fill="${CF}"/>`;
-              if (xp >= mL - 0.5 && xp <= mL + plotW + 0.5)
-                svg += `<circle cx="${xp}" cy="${ya}" r="2.3" fill="${CF}" stroke="#fff" stroke-width="0.6"/>`;
-              if (mostrarEtiq) {
-                // Abajo, dentro del gráfico (como las planillas de competencia): recuadro "<MOD> ALT" y debajo "Corte + N s · t"
-                const nm = ((miA.id || '').toUpperCase() + ' ALT ' + acA.toFixed(1) + ' m').trim();
-                const lt = t('f5j_mas').replace('{s}', miA.medir) + ' · ' + (tA - tOffset).toFixed(1) + ' s';
-                const bw = nm.length * 4.3 + 8, lw = lt.length * 3.5 + 6, w = Math.max(bw, lw);
-                let bx = xa + 4; if (bx + w > mL + plotW) bx = xa - 4 - w; if (bx < mL) bx = mL + 1;
-                const by = mT + plotH - 40;   // por encima de la etiqueta "Inicio de vuelo"
-                svg += `<rect x="${bx}" y="${by}" width="${bw}" height="11" rx="2" fill="#fff" stroke="${CF}" stroke-width="0.6"/>`;
-                svg += `<text x="${bx + 4}" y="${by + 8}" font-size="7.5" font-weight="bold" fill="${CF}">${nm}</text>`;
-                svg += `<rect x="${bx}" y="${by + 13}" width="${lw}" height="9" rx="2" fill="#fff" opacity="0.9"/>`;
-                svg += `<text x="${bx + 3}" y="${by + 19.5}" font-size="6.5" font-weight="bold" fill="${CF}">${lt}</text>`;
-              }
-            }
-          }
-        }
+        // CORTE: solo con el instante y la altura REALES de la placa (CORTEX, FW 4.0.1). Sin el dato no se marca.
+        const tCut = md.tCorte, aCutReal = md.corte;
         // Flecha + etiqueta en el 1er corte (si cae dentro de la vista actual)
-        if (cutIdx >= 0) {
+        if (tCut != null) {
           const xc = X(tCut);
           if (xc >= mL - 0.5 && xc <= mL + plotW + 0.5) {
             svg += `<line x1="${xc}" y1="${mT}" x2="${xc}" y2="${mT + plotH}" stroke="#d11" stroke-width="0.8" stroke-dasharray="3 2"/>`;
             svg += `<path d="M${xc - 3.2},${mT} L${xc + 3.2},${mT} L${xc},${mT + 5.5} Z" fill="#d11"/>`;
             if (mostrarEtiq) {                       // texto "Corte por X": ARRIBA (como estaba)
-              const et = motivoTxt(motivoActual) + ((cx && cx.a != null) ? ` · ${cx.a.toFixed(1)} m` : '');
+              const et = motivoTxt(motivoActual) + (aCutReal != null ? ` · ${aCutReal.toFixed(1)} m` : '');
               const tw = et.length * 3.6 + 6;
               let lx = xc + 4; if (lx + tw > mL + plotW) lx = xc - 4 - tw; if (lx < mL) lx = mL + 1;
               svg += `<rect x="${lx}" y="${mT + 1}" width="${tw}" height="9" rx="2" fill="#fff" opacity="0.85"/>`;
               svg += `<text x="${lx + 3}" y="${mT + 7.5}" font-size="6.5" font-weight="bold" fill="#d11">${et}</text>`;
               // tiempo del corte: ABAJO, sobre el EJE DE TIEMPO (misma fila que los números), solo el número.
               // Relativo al eje (t - tOffset = tiempo desde el 1er arranque) para que coincida con el eje
-              // y con "Tiempo de motor". Mismo formato que las marcas del eje (1 decimal si está con zoom).
-              const trCut = tCut - tOffset;
-              const tc = ((span < 10 || (cx && cx.t != null)) ? trCut.toFixed(1) : String(Math.round(trCut)));
+              // y con "Tiempo de motor".
+              const tc = (tCut - tOffset).toFixed(1);
               const tcw = tc.length * 4.6 + 6;
               let tcx = xc - tcw / 2; if (tcx < mL) tcx = mL + 1; if (tcx + tcw > mL + plotW) tcx = mL + plotW - tcw;
               svg += `<rect x="${tcx}" y="${mT + plotH + 5.5}" width="${tcw}" height="10" rx="2" fill="#fff" opacity="0.95"/>`;
@@ -3331,47 +3466,37 @@
             }
           }
         }
-        // ZOOM / INERCIA post-corte: desde el 1er corte mide SOLO la trepada
-        // positiva continua. Acumula el máximo mientras sube; termina en la 1ra
-        // BAJADA REAL (> ZOOM_TOL_M del máximo, para no cortar por ruido del baró)
-        // o si el motor vuelve a arrancar (rearranque: NO mezclar tramos).
-        if (cutIdx >= 0 && cutIdx < registros.length - 1) {
-          const aCut = registros[cutIdx].a;
-          let peakA = aCut, peakIdx = cutIdx;
-          for (let i = cutIdx + 1; i < registros.length; i++) {
-            const motorOn = registros[i].pwmOut !== undefined && registros[i].pwmOut > UM;
-            if (motorOn) break;                              // arrancó de nuevo → fin
-            const a = registros[i].a;
-            if (a > peakA) { peakA = a; peakIdx = i; }        // sigue trepando
-            else if (a < peakA - ZOOM_TOL_M) break;          // 1ra bajada real → fin
-          }
-          const zoom = peakA - aCut;
-          const xc = X(tCut), yc = Y(aCutReal);   // punto de corte REAL (si el FW lo mandó)
-          const px = X(registros[peakIdx].t), yp = Y(peakA);
-          // punto de CORTE de motor (sobre la curva de altura)
-          if (xc >= mL - 0.5 && xc <= mL + plotW + 0.5)
-            svg += `<circle cx="${xc}" cy="${yc}" r="1.9" fill="#d11" stroke="#fff" stroke-width="0.5"/>`;
-          // (el zoom de inercia ya no se dibuja en el gráfico: sin punto, línea ni etiqueta)
+        const enVista = x => x >= mL - 0.5 && x <= mL + plotW + 0.5;
+        // punto de CORTE de motor (sobre la curva de altura)
+        if (tCut != null && aCutReal != null && enVista(X(tCut)))
+          svg += `<circle cx="${X(tCut)}" cy="${Y(Math.max(0, aCutReal))}" r="1.9" fill="#d11" stroke="#fff" stroke-width="0.5"/>`;
+        // ALTURA MÁXIMA medida por la placa (AMAX): línea punteada VERTICAL + punto. Fucsia (el rojo ya es corte/rearranque).
+        const xM = md.tMax != null ? X(md.tMax) : null, yM = md.tMax != null ? Y(Math.max(0, md.max)) : null;
+        if (mostrarEtiq && xM != null && enVista(xM)) {
+          const CMAX = '#d6219b';
+          svg += `<line x1="${xM}" y1="${mT}" x2="${xM}" y2="${mT + plotH}" stroke="${CMAX}" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.8"/>`;
+          svg += `<circle cx="${xM}" cy="${yM}" r="2.1" fill="${CMAX}" stroke="#fff" stroke-width="0.6"/>`;
+          const mt = `Máx ${md.max.toFixed(1)} m`;
+          const mw = mt.length * 3.6 + 7;
+          let mx = xM + 4; if (mx + mw > mL + plotW) mx = xM - 4 - mw; if (mx < mL) mx = mL + 1;
+          let my = yM - 11; if (my < mT + 11) my = yM + 4;       // no pisa "Corte por …"
+          svg += `<rect x="${mx}" y="${my}" width="${mw}" height="9" rx="2" fill="#fff" opacity="0.9"/>`;
+          svg += `<text x="${mx + 3}" y="${my + 6.5}" font-size="6.5" font-weight="bold" fill="${CMAX}">${mt}</text>`;
         }
-        // ALTURA MÁXIMA: línea punteada VERTICAL en el tiempo del pico + punto sobre la curva.
-        // SOLO si el máximo supera la altura de corte (hubo trepada por inercia) y con "Etiquetas" tildado.
-        // Rojo ya se usa (corte/rearranque) → fucsia.
-        if (mostrarEtiq && cutIdx >= 0) {
-          const aCorte = aCutReal;
-          let maxIdx = 0;
-          for (let i = 1; i < registros.length; i++) if (registros[i].a > registros[maxIdx].a) maxIdx = i;
-          const xM = X(registros[maxIdx].t);
-          if (registros[maxIdx].a > aCorte + 0.3 && xM >= mL - 0.5 && xM <= mL + plotW + 0.5) {
-            const CMAX = '#d6219b';
-            const yM = Y(Math.max(0, registros[maxIdx].a));
-            svg += `<line x1="${xM}" y1="${mT}" x2="${xM}" y2="${mT + plotH}" stroke="${CMAX}" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.8"/>`;
-            svg += `<circle cx="${xM}" cy="${yM}" r="2.1" fill="${CMAX}" stroke="#fff" stroke-width="0.6"/>`;
-            const mt = `Máx ${Math.round(registros[maxIdx].a)} m`;
-            const mw = mt.length * 3.6 + 7;
-            let mx = xM + 4; if (mx + mw > mL + plotW) mx = xM - 4 - mw; if (mx < mL) mx = mL + 1;
-            let my = yM - 11; if (my < mT + 1) my = yM + 4;
-            svg += `<rect x="${mx}" y="${my}" width="${mw}" height="9" rx="2" fill="#fff" opacity="0.9"/>`;
-            svg += `<text x="${mx + 3}" y="${my + 6.5}" font-size="6.5" font-weight="bold" fill="${CMAX}">${mt}</text>`;
+        // ZOOM medido por la placa: punto en la máxima de la ventana + línea desde la altura de corte
+        if (md.zoom != null && tCut != null && enVista(X(tCut + md.dtZoom))) {
+          const CZ = '#0b3d91', zx = X(tCut + md.dtZoom), zy = Y(Math.max(0, md.zoom));
+          if (aCutReal != null) svg += `<line x1="${zx}" y1="${Y(Math.max(0, aCutReal))}" x2="${zx}" y2="${zy}" stroke="${CZ}" stroke-width="1.6"/>`;
+          svg += `<circle cx="${zx}" cy="${zy}" r="2.4" fill="${CZ}" stroke="#fff" stroke-width="0.6"/>`;
+          if (mostrarEtiq) {
+            const zt = `ALT FAI ${md.zoom.toFixed(1)} m` + (md.sube != null ? ` (+${md.sube.toFixed(1)})` : '');
+            const zw = zt.length * 3.9 + 7;
+            let bx = zx + 5; if (bx + zw > mL + plotW) bx = zx - 5 - zw; if (bx < mL) bx = mL + 1;
+            // si "Máx" cae al lado, el zoom va más abajo
+            const junto = xM != null && Math.abs(xM - zx) < zw + 8 && Math.abs(yM - zy) < 14;
+            const by = junto ? zy + 15 : Math.max(mT + 14, zy - 14);
+            svg += `<rect x="${bx}" y="${by}" width="${zw}" height="10.5" rx="2" fill="#fff" stroke="${CZ}" stroke-width="0.6"/>`;
+            svg += `<text x="${bx + zw / 2}" y="${by + 7.6}" text-anchor="middle" font-size="7" font-weight="bold" fill="${CZ}">${zt}</text>`;
           }
         }
         // ATERRIZAJE: línea + punto verde en el tiempo interpolado — SOLO si es confiable
@@ -3521,8 +3646,15 @@
       const m = modsDisp.find(x => x.d.id === mi.id && x.huella === mi.huella) || modsDisp.find(x => x.d.id === mi.id);
       return (m && m.d.nombre) || mi.id;
     }
-    function textoMedir(mi) {
-      return mi && mi.medir > 0 ? t('acorte_tras').replace('{s}', mi.medir) : t('acorte_inst');
+    // Alturas REALES de un vuelo: solo lo que midió y mandó la placa; null = no hay dato (FW viejo) y no se muestra.
+    //  corte = CORTEX (4.0.1) · zoom = máxima hasta N s después del corte: ACORTE con su momento (4.0.4, mod con ventana)
+    //  · max = AMAX (4.3.0). NO se calcula nada con las muestras grabadas.
+    function medidasVuelo(id) {
+      const mi = modInfoCache[id], cx = corteXCache[id] || {}, mx = amaxCache[id] || {};
+      const corte = cx.a ?? null, dt = acorteDtCache[id] ?? null;
+      const zoom = mi && mi.medir > 0 && dt != null ? acorteCache[id] ?? null : null;
+      return { corte, tCorte: cx.t ?? null, zoom, dtZoom: dt, sube: zoom != null && corte != null ? Math.max(0, zoom - corte) : null,
+               max: mx.a ?? null, tMax: mx.a != null ? mx.t ?? null : null };
     }
     function cabeceraImagen(W) {
       const sinDosPuntos = (s) => String(s).replace(/:\s*$/, '');
@@ -3530,14 +3662,15 @@
       if (cfg.PILOTO) partes.push(cfg.PILOTO);
       if (cfg.MODELO) partes.push(`${t('modelo_word')} ${cfg.MODELO}`);
       const titulo = partes.join(' · ');
-      const mi = modInfoCache[selectedId], ac = acorteCache[selectedId];
+      const mi = modInfoCache[selectedId], md = medidasVuelo(selectedId);
       const lineaMod = mi ? `${t('mod_lbl')} ${nombreModVuelo(mi)} · v${mi.ver} · ${t('mod_huella')} ${mi.huella}` : '';
-      const cajas = [{ k: sinDosPuntos(t('alt_max')), v: `${$('stMax').textContent} m` },
-                     { k: $('stDurLbl').textContent, v: $('stDur').textContent.replace(t('stat_baja'), '') }];   // el "~" ya marca lo aproximado
+      const cajas = [];
+      if (md.max != null) cajas.push({ k: sinDosPuntos(t('alt_max')), v: `${md.max.toFixed(1)} m` });
+      if (md.corte != null) cajas.push({ k: t('acorte_lbl'), v: `${md.corte.toFixed(1)} m` });
+      if (md.zoom != null) cajas.push({ k: 'ALT FAI' + (md.sube != null ? ` +${md.sube.toFixed(1)} m` : ''), v: `${md.zoom.toFixed(1)} m`, resaltar: true });
+      cajas.push({ k: $('stDurLbl').textContent, v: $('stDur').textContent.replace(t('stat_baja'), '') });   // el "~" ya marca lo aproximado
       if (!$('stMotWrap').classList.contains('hidden'))
         cajas.push({ k: sinDosPuntos(t('t_motor')), v: $('stMot').textContent });
-      // 4.0.7: rótulo corto para que entre en el recuadro: "F5J ALT" (como la planilla) o "Altura de corte"
-      if (ac != null) cajas.splice(1, 0, { k: (mi && mi.medir > 0) ? `${(mi.id || '').toUpperCase()} ALT` : t('acorte_lbl'), v: `${ac.toFixed(1)} m`, resaltar: true });
       const FONT = 'Arial,Helvetica,sans-serif';
       const PAD = 8, GAP = 6, BH = 40, TH = lineaMod ? 32 : 20;   // con mod: una línea más debajo del título
       const h = TH + BH + 8;
@@ -3637,7 +3770,10 @@
           piloto: cfg.PILOTO || '', modelo: cfg.MODELO || '',
           exportado: new Date().toISOString(),
           vuelos: flights.slice().sort((a, b) => a.id - b.id).map(f => ({
-            id: f.id, motivo: motivoCache[f.id] || 0, registros: (vuelosCache[f.id] || []).map(r =>
+            id: f.id, motivo: motivoCache[f.id] || 0,
+            mod: modInfoCache[f.id] || null, corte: corteXCache[f.id] || null,   // 4.4.0: mod y alturas medidas por la placa (corte, máxima y zoom)
+            max: amaxCache[f.id] || null, acorte: acorteCache[f.id] ?? null, acorteDt: acorteDtCache[f.id] ?? null,
+            registros: (vuelosCache[f.id] || []).map(r =>
               r.pwmIn !== undefined ? [r.t, r.a, r.pwmIn, r.pwmOut] : [r.t, r.a])
           }))
         };
@@ -3669,19 +3805,33 @@
       log('CSV (todos los vuelos) guardado.');
     }
 
+    // Datos de un .vlo: el archivo puede venir de cualquiera, así que solo se aceptan números y textos simples.
+    function numVlo(x) { return typeof x === 'number' && Math.abs(x) < 100000 ? x : null; }
+    function modDeVlo(m) {
+      if (!m || typeof m.id !== 'string' || !/^\w{1,16}$/.test(m.id)) return null;
+      const txt = x => typeof x === 'string' && /^\w{1,8}$/.test(x) ? x : '';
+      const medir = numVlo(m.medir);
+      return { id: String(m.id), ver: txt(m.ver), huella: txt(m.huella), rearme: txt(m.rearme), altcorte: txt(m.altcorte), tmotor: txt(m.tmotor),
+               medir: medir >= 1 && medir <= 60 ? medir : 0 };
+    }
+
     async function importarVlo(file) {
       let data;
       try { data = JSON.parse(await file.text()); }
       catch { mostrarAviso(t('av_vlo_inval'), 'var(--err)'); return; }
       if (!data || !Array.isArray(data.vuelos)) { mostrarAviso(t('av_vlo_inval'), 'var(--err)'); return; }
       modoArchivo = true; conectadoBT = false;
-      vuelosCache = {}; motivoCache = {}; modInfoCache = {}; acorteCache = {}; corteXCache = {}; acorteDtCache = {}; selectedId = null;
+      vuelosCache = {}; motivoCache = {}; modInfoCache = {}; acorteCache = {}; corteXCache = {}; acorteDtCache = {}; amaxCache = {}; selectedId = null;
       flights = data.vuelos.map(v => {
         const regs = (v.registros || []).map(p => p.length >= 4
           ? { t: +p[0], a: +p[1], pwmIn: +p[2], pwmOut: +p[3] }
           : { t: +p[0], a: +p[1] });
         vuelosCache[v.id] = regs;
         motivoCache[v.id] = +v.motivo || 0;   // motivo de corte (si el .vlo lo trae)
+        modInfoCache[v.id] = modDeVlo(v.mod);  // desde 4.4.0; los .vlo viejos no lo traen -> null
+        corteXCache[v.id] = v.corte ? { a: numVlo(v.corte.a), t: numVlo(v.corte.t), tm: numVlo(v.corte.tm) } : null;
+        acorteCache[v.id] = numVlo(v.acorte); acorteDtCache[v.id] = numVlo(v.acorteDt);
+        amaxCache[v.id] = v.max ? { a: numVlo(v.max.a), t: numVlo(v.max.t) } : null;
         const dur = regs.length ? Math.max(...regs.map(r => r.t)) : 0;
         return { id: +v.id, n: regs.length, dur };
       });
@@ -3723,14 +3873,14 @@
     $('btnDebug').onclick = toggleDebug;
     // Reset con el botón BOOT (solo versión con OLED): habilitar + tiempo de mantener
     $('cfgBtnReset').onchange = async (e) => {
-      if (updBloqueo) { e.target.checked = !e.target.checked; avisoUpdBloqueo(); return; }   // 4.0.13
+      if (updBloqueo || modBloqueo()) { e.target.checked = !e.target.checked; avisoUpdBloqueo(); return; }   // 4.0.13
       const nuevo = e.target.checked;
       try { await enviar('SET:BTNRST:' + (nuevo ? '1' : '0')); }
       catch (err) { e.target.checked = !nuevo; log('Error BTNRST: ' + err.message); }   // revierte al valor anterior
     };
     $('cfgBtnResetT').oninput  = (e) => { $('cfgBtnResetTVal').textContent = (+e.target.value).toFixed(1); };
     $('cfgBtnResetT').onchange = async (e) => {
-      if (updBloqueo) { avisoUpdBloqueo(); return; }   // 4.0.13
+      if (updBloqueo || modBloqueo()) { avisoUpdBloqueo(); return; }   // 4.0.13
       try { await enviar('SET:BTNRSTT:' + (+e.target.value).toFixed(1)); }
       catch (err) { log('Error BTNRSTT: ' + err.message); }
     };
@@ -3740,7 +3890,7 @@
     // En ambos casos guarda y reinicia la placa (la opción aplica al reiniciar). Esta pantalla
     // solo conecta en modo Bluetooth (motor bloqueado), así que reiniciar es seguro.
     async function aplicarPwmInv(on) {
-      if (updBloqueo) { $('cfgPwmInv').checked = !on; avisoUpdBloqueo(); return; }   // 4.0.13
+      if (updBloqueo || modBloqueo()) { $('cfgPwmInv').checked = !on; avisoUpdBloqueo(); return; }   // 4.0.13
       try {
         await enviar('SET:PWMINV:' + (on ? '1' : '0'));
         await sleep(250);
@@ -3788,7 +3938,7 @@
     // En ambos casos guarda y reinicia la placa (aplica al reiniciar). Esta pantalla solo
     // conecta en modo Bluetooth (motor bloqueado), así que reiniciar es seguro.
     async function aplicarRearme(permitir) {
-      if (updBloqueo) { $('cfgRearme').checked = !permitir; avisoUpdBloqueo(); return; }   // 4.0.13
+      if (updBloqueo || modBloqueo()) { $('cfgRearme').checked = !permitir; avisoUpdBloqueo(); return; }   // 4.0.13
       try {
         await enviar('SET:REARME:' + (permitir ? '1' : '0'));
         await sleep(250);
@@ -4030,6 +4180,7 @@
       });
     }
     function aplicarUpdUI() {
+      renderModVer();   // 4.4.0: antes del bloqueo total, que cierra los demás carteles
       const fwVale = conectadoBT && !(otaPendConfirmar && !updCfgListo);   // desconectada o reiniciándose tras la OTA: el FW anterior ya no cuenta
       const fwN = updFwNueva && fwVale, fwO = updFwOblig && fwVale;   // desconectada: el FW de la placa anterior ya no cuenta (el estado se conserva para la reconexión post-OTA)
       const hay = updWebOblig || fwO, hayAviso = updWebNueva || fwN, espera = (updAutoEstado === 'espera');
@@ -4048,7 +4199,8 @@
         bf.textContent = t(fwO ? 'upd_btn_ahora' : 'upd_btn_fw');
       }
       // configuración: solo se bloquea con una actualización OBLIGATORIA
-      $('cfgEditable').classList.toggle('hidden', hay);
+      $('cfgEditable').classList.toggle('hidden', hay || modBloqueo());
+      $('cfgBloqMod').classList.toggle('hidden', hay || !modBloqueo());
       $('cfgBloqUpd').classList.toggle('hidden', !hay);
       const rq = fwO && updRemoto ? avisoReqWeb(updRemoto.fw4) : '';   // web mínima que pide el FW (si el json la trae)
       $('cfgBloqReq').textContent = rq; $('cfgBloqReq').classList.toggle('hidden', !rq);
@@ -4077,9 +4229,9 @@
     }
     // Aviso cuando se intenta tocar la configuración con una actualización pendiente
     function avisoUpdBloqueo() {
-      const m = $('cfgMsg');
-      m.textContent = t('upd_bloq_cfg'); m.style.color = 'var(--warn)';
-      mostrarAviso(t('upd_bloq_cfg'), 'var(--warn)');
+      const m = $('cfgMsg'), tx = t(updBloqueo ? 'upd_bloq_cfg' : 'mv_cfg');
+      m.textContent = tx; m.style.color = 'var(--warn)';
+      mostrarAviso(tx, 'var(--warn)');
       return true;
     }
     $('updModalOk').onclick = () => { $('updModal').classList.add('hidden'); updModalMostrado = true; };

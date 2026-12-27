@@ -28,7 +28,7 @@ La placa tiene un **LED integrado** (el LED chico de la ESP32-C3 Super Mini, en 
 | # | Estado | Patrón del LED | Tiempos | Cuándo pasa |
 |:---:|---|---|---|---|
 | 1 | **Arrancando** | Parpadeo **lento** parejo | 0,5 s prendido / 0,5 s apagado | Los primeros **2 s** al encender: la placa mide el mínimo del stick y fija la altura 0. **Dejá el stick del motor abajo.** |
-| 2 | **Armando el variador (ESC)** | **2 pulsos largos** + pausa | 0,6 s on · 0,4 s off · 0,6 s on · 1,5 s off | Todo dio OK y la placa le manda al variador la señal de reposo para que se arme. Dura unos 3 s y **sigue hasta que vea el stick abajo**. Si tenías el stick arriba, bajalo. |
+| 2 | **Armando el variador (ESC)** | **2 pulsos largos** + pausa | 0,6 s on · 0,4 s off · 0,6 s on · 1,5 s off | Todo dio OK y la placa espera a que el variador termine de armarse. Desde el firmware 4.3.2 dura menos, porque el variador empieza a armarse durante el arranque. **Sigue hasta que vea el stick abajo**. Si tenías el stick arriba, bajalo. |
 | 3 | **Armado / listo / en vuelo** | **Fijo** prendido | — | El variador está armado y la placa limita el motor según el mod. Sigue fijo durante todo el vuelo si **no hubo rearranque**. |
 | 4 | **Hubo rearranque** | Parpadeo **rápido** parejo | 0,2 s / 0,2 s | El motor arrancó **2 veces o más** en este vuelo (solo en mods que permiten rearranque). En F5L eso hace el vuelo **NULO**: el LED te lo avisa al aterrizar. |
 | 5 | **Motor bloqueado** | **3 pulsos largos** + pausa larga | 3 × (0,6 s on · 0,4 s off) + 2,5 s off | **a)** Mod **sin rearranque**: después del 1er corte el motor queda bloqueado hasta reiniciar (aunque aceleres, no arranca). **b)** La placa se **reinició sola** (falla) con el variador armado: por seguridad el motor queda bloqueado. En los dos casos: **desconectar la batería** para volver a usarla. |
@@ -61,7 +61,7 @@ Contá los **pulsos cortos** entre pausas:
 |:---:|---|---|
 | 1 | Prendés la radio con el stick del motor **abajo** | — |
 | 2 | Conectás la batería del modelo | Parpadeo **lento** (2 s) |
-| 3 | La placa verifica todo y arma el variador | **2 pulsos largos** (unos 3 s) |
+| 3 | La placa verifica todo y arma el variador | **2 pulsos largos** (unos 2 s) |
 | 4 | Listo para volar | **Fijo** |
 | 5 | Volás: el motor corta por tiempo, altura o al bajar el stick | **Fijo** (o rápido si rearrancaste) |
 | 6 | Aterrizás | **Fijo** = vuelo con un solo arranque · **rápido** = hubo rearranque · **3 largos** = motor bloqueado (mod sin rearranque) |

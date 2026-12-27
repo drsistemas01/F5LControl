@@ -35,7 +35,7 @@ Con el **[grabador web](https://drsistemas01.github.io/F5LControl/FW/flashTool/)
 - ver gráfica de altura
 - ver PWM de entrada y salida
 - identificar el corte de motor con su **altura y tiempo reales**
-- en F5J, ver marcada la **altura de inicio** ("F5J ALT": la máxima hasta 10 s después del corte), como en la planilla de competencia
+- ver en el vuelo y en el gráfico la **altura de corte**, la **máxima** y la **ALT FAI** (la máxima hasta 10 s después del corte), si las midió la placa
 - ver con qué **mod** se voló cada vuelo y la **altura de corte**
 - ver tiempo de vuelo en planeo
 - ver uso de memoria

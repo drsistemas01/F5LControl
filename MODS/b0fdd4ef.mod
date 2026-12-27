@@ -1,7 +1,7 @@
 MOD1
 id=F5L_TRAINING
 ver=1
-fwmin=4.0.0
+fwmin=4.3.0
 nombre=F5L TRAINING
 desc=Reglamento F5L con Rearranque
 splash=F5L
@@ -12,9 +12,13 @@ rearme=1
 espera=10
 corte=1
 altcorte=90
-medir=0
-medir_s=0
+medir=1
+medir_s=10
 pfinal=1
-final=0
-fecha=2026-11-27
-FIRMA=a1bbab5c96ca19c2785be7cd1a92c91bb0f07afc0ef47d9becc3e6be5ab97a4305fb1f3aaa79e4dd56302e95f1e33680a9a8e62b1a432ed5f0d21d15aded5067
+final=1
+finales=CORTE,MAX,ZOOM
+rota_s=2
+inicio=ZOOM
+inicio_s=1
+fecha=2026-12-26
+FIRMA=7c29c177a6a92e1ef4c58501c9c9512b1913333de77be720a1f6e122b837e68641a77f78cb6d071e03a3fcb3183790c2de69f02eab1160ca73613fc41328db97

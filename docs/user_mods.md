@@ -14,14 +14,18 @@ Una placa nueva o recién pasada a la versión 4 queda **sin mod** (virgen): no 
 
 Para cambiar de categoría se repite lo mismo con otro mod. El mod queda guardado en la placa y se vuelve a verificar en cada arranque.
 
+> ⚠️ **Desde el firmware 4.3.2 la placa no vuela con un mod viejo.** Después de actualizar muestra **E4 · MOD VIEJO** y queda en Bluetooth: conectate con la web y cargá el mod nuevo de tu categoría. Los vuelos guardados no se pierden.
+>
+> **Si volás F5J, no actualices por ahora:** el mod nuevo de F5J todavía no está publicado. Con el firmware que tenés, la placa sigue volando.
+
 ---
 
 ## Rearranque del motor
 
 El rearranque lo define **el mod**; no se configura en la web.
 
-- **Con rearranque** (F5L TRAINING y F5J TRAINING): si el motor se corta y volvés a acelerar después de la espera que fija el mod, vuelve a arrancar **sin límites** y el vuelo queda **NULO**.
-- **Sin rearranque** (F5L y F5J): cuando el motor se corta por cualquier motivo (altura, tiempo, acelerador bajo, pérdida de señal o falla del barómetro) queda **bloqueado** hasta reiniciar la placa. El vuelo se sigue grabando y queda **válido**.
+- **Con rearranque** (F5L TRAINING): si el motor se corta y volvés a acelerar después de la espera que fija el mod, vuelve a arrancar **sin límites** y el vuelo queda **NULO**.
+- **Sin rearranque** (F5L): cuando el motor se corta por cualquier motivo (altura, tiempo, acelerador bajo, pérdida de señal o falla del barómetro) queda **bloqueado** hasta reiniciar la placa. El vuelo se sigue grabando y queda **válido**.
 
 Con un mod sin rearranque, la pantalla de arranque se ve con los **colores invertidos** (fondo claro).
 
@@ -37,12 +41,16 @@ Cada mod tiene una **huella** de 4 letras (por ejemplo `1C2F`). Se ve en la pant
 
 Las reglas de cada categoría vienen en su mod. Una categoría puede tener una versión **sin rearranque** (oficial) y otra **con rearranque** (entrenamiento: si se vuelve a dar motor, el vuelo queda NULO). Mods disponibles hoy en la carpeta `MODS`:
 
-| Mod | Tiempo de motor | Corte por altura | Altura de corte | Rearranque | Pantalla final |
+| Mod | Tiempo de motor | Corte por altura | Rearranque | Pantalla al aterrizar | Pantalla al encender |
 |---|---:|---:|---|---|---|
-| **F5L** | 30 s | 90 m | en el instante del corte | no | altura máxima |
-| **F5L TRAINING** | 30 s | 90 m | en el instante del corte | sí (espera 10 s) | altura máxima |
-| **F5J** | 30 s | no corta (solo registra) | máxima hasta 10 s después del corte | no | altura de corte |
-| **F5J TRAINING** | 30 s | no corta (solo registra) | máxima hasta 10 s después del corte | sí (espera 10 s) | altura de corte |
+| **F5L** | 30 s | 90 m | no | CORTE, MAX y ALT FAI, cada 3 s | ARMADO y ALT FAI |
+| **F5L TRAINING** | 30 s | 90 m | sí (espera 10 s) | CORTE, MAX y ALT FAI, cada 2 s | ARMADO y ALT FAI |
+
+Qué es cada altura:
+
+- **CORTE:** la altura en el instante en que se cortó el motor.
+- **MAX:** la máxima de todo el vuelo.
+- **ALT FAI:** la máxima desde que arranca el motor hasta 10 s después del corte.
 
 Se irán sumando mods para otras categorías.
 

@@ -146,12 +146,12 @@ import { ESPLoader, Transport } from "./lib/esptool-js-0.7.1.js";
 
 // ---------- Constantes (deben coincidir con partitions_ota.csv / build de PlatformIO) ----------
 // Firmware que graba esta página (va en bin/). Huellas SHA-256 fijas de los 4 archivos.
-const FW_VER = "4.2.1";
+const FW_VER = "4.3.2";
 const ARCHIVOS = [
   { nombre: "bootloader.bin",           addr: 0x0,     sha: "30d47ab1f344cfa69f6b2f718ffa72fc7baea6db047eaabefea162db29e6821c" },
   { nombre: "partitions.bin",           addr: 0x8000,  sha: "78c6410cf7df26028357e207fa24574a25efd589945e80be6775bf7219b9ffcc" },
   { nombre: "boot_app0.bin",            addr: 0xE000,  sha: "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0" },
-  { nombre: `firmware_v${FW_VER}.bin`,  addr: 0x10000, sha: "292f4119cdfc39006cddbe560a0b3dc67443f67c61481fce76be0a631d15ea28" }];
+  { nombre: `firmware_v${FW_VER}.bin`,  addr: 0x10000, sha: "3561860296f6e7140303239451aebbcd1263bb6f36e13928149bbaa29e010745" }];
 const CHIP_ID_C3  = 5;                       // IMAGE_CHIP_ID del ESP32-C3 (esptool)
 const MAX_BOOTLOADER = 0x8000;               // 0x0 .. particiones
 const MAX_APP        = 0x180000;             // tamaño de ota_0

@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Firmware-4.2.1-blue" alt="Firmware 4.2.1">
-  <img src="https://img.shields.io/badge/Web-4.3.1-blue" alt="Web 4.3.1">
+  <img src="https://img.shields.io/badge/Firmware-4.3.2-blue" alt="Firmware 4.3.2">
+  <img src="https://img.shields.io/badge/Web-4.4.0-blue" alt="Web 4.4.0">
   <img src="https://img.shields.io/badge/Placa-ESP32--C3-orange" alt="Placa ESP32-C3">
   <img src="https://img.shields.io/badge/Uso-libre%20y%20gratuito-brightgreen" alt="Uso libre y gratuito">
 </p>
@@ -95,8 +95,8 @@ La web se abre con **Chrome o Edge** en PC y Android; en iPhone, con **Bluefy**.
 |---|:---:|:---:|:---:|
 | **F5L** | 30 s | 90 m | No |
 | **F5L TRAINING** | 30 s | 90 m | Sí |
-| **F5J** | 30 s | No corta, la registra | No |
-| **F5J TRAINING** | 30 s | No corta, la registra | Sí |
+
+> ⚠️ **Desde el firmware 4.3.2 hace falta el mod nuevo.** Después de actualizar, cargalo desde la web. **Si volás F5J, no actualices por ahora:** todavía no está publicado el mod nuevo de esa categoría.
 
 La placa verifica la firma del mod en cada arranque. Su **huella** de 4 letras se ve en la pantalla, en la web y en cada vuelo grabado, para saber con qué reglas se voló.
 

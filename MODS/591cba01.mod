@@ -1,7 +1,7 @@
 MOD1
 id=F5L
 ver=1
-fwmin=4.0.0
+fwmin=4.3.0
 nombre=F5L
 desc=Reglamento F5L
 splash=F5L
@@ -12,9 +12,13 @@ rearme=0
 espera=0
 corte=1
 altcorte=90
-medir=0
-medir_s=0
+medir=1
+medir_s=10
 pfinal=1
-final=0
-fecha=2026-11-27
-FIRMA=967c831c55950bb44c923f869e4513012794c5021e89989772472be6e529c79e39bf339fc6c7d655d02c75b8ba57cb720313a501836c58361e1048b994799710
+final=1
+finales=CORTE,MAX,ZOOM
+rota_s=3
+inicio=ZOOM
+inicio_s=1
+fecha=2026-12-26
+FIRMA=2dbdbaafbdd87ea5401e6f3d7283a29571cd510af1cebe75705b302dc6de66961aaa6b60ca8e34c78502a7da7509863a3a818b6db559e87ff30a950f41b2c33d
