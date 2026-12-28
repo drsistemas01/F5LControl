@@ -1,6 +1,6 @@
 # Memoria de vuelos — cómo funciona
 
-> Para firmware **4.0.9** o superior.
+> Para firmware **4.4.0** o superior.
 
 La placa guarda cada vuelo en su memoria interna. Desde la web los podés **bajar** (`.vlo` o CSV) y **borrar**. Esta página explica qué pasa cuando la memoria se va llenando.
 
@@ -32,7 +32,7 @@ El porcentaje de memoria usada lo ves en la web, con su barra.
 |---|---|
 | **Menos de 80 %** | Todo normal. |
 | **80 % o más** | Aviso en la pantalla: **MEM 85%** con una barra. |
-| **90 % o más** | Al encender, la placa borra sola algunos vuelos viejos. |
+| **90 % o más** | Al encender, la placa borra sola vuelos viejos y muestra **LIMPIANDO MEMORIA**. |
 
 ### 🟢 Menos de 80 %
 
@@ -55,15 +55,14 @@ El aviso aparece **en cada encendido** a propósito, para que te acuerdes de **b
 Si al **encender** la memoria está al 90 % o más, la placa:
 
 1. Borra los vuelos **más viejos primero**.
-2. Borra **pocos** (unos 10), hasta bajar a cerca del **85 %**.
-3. Tarda **menos de medio segundo**, así que **el arranque no se demora**: sigue listo para volar a los 2 s.
-4. Si no le alcanzó el tiempo y sigue al 90 % o más, continúa en el próximo encendido.
+2. Baja hasta cerca del **70 %**, así no tiene que volver a limpiar por muchos vuelos.
+3. Muestra **LIMPIANDO MEMORIA** y tarda unos **3 segundos**, solo esa vez.
 
 **Así el vuelo nuevo siempre tiene lugar para grabarse.**
 
 La placa **no** borra:
 
-- **Durante el vuelo**: con el motor andando nunca toca la memoria.
+- **Con el motor andando**: ahí nunca toca la memoria. Solo si el lugar se acaba en pleno planeo borra algún vuelo viejo, de a uno, para poder guardar el que estás haciendo.
 - **Si se reinició por una falla**: ese reinicio pudo pasar en el aire, así que espera al próximo encendido normal.
 
 ---
@@ -95,7 +94,7 @@ No. La memoria no necesita batería: los datos se conservan durante años.
 No. Actualizar por Bluetooth o por cable de la forma normal conserva los vuelos y el resultado de la pantalla.
 
 **¿Qué pasa si igual se llena del todo?**
-Es muy difícil que pase, porque se limpia sola. Si pasara, **el limitador funciona igual**: el motor y los cortes por altura y tiempo no dependen de la memoria. Lo único que puede fallar es grabar ese vuelo.
+Es muy difícil que pase, porque se limpia sola. Si pasara, **el limitador funciona igual**: el motor y los cortes por altura y tiempo no dependen de la memoria. Y si falla una grabación, la placa guarda los datos y vuelve a intentar cada 5 segundos. No desconectes la batería apenas aterrizás: esperá unos segundos.
 
 **La pantalla dice SIN VUELO, pero tengo vuelos guardados.**
 Pasa en placas que vienen de un firmware anterior al 4.0.6, que no guardaba el resultado para la pantalla. Se arregla solo con el primer vuelo nuevo.

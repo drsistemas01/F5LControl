@@ -16,7 +16,7 @@ Para cambiar de categoría se repite lo mismo con otro mod. El mod queda guardad
 
 > ⚠️ **Desde el firmware 4.3.2 la placa no vuela con un mod viejo.** Después de actualizar muestra **E4 · MOD VIEJO** y queda en Bluetooth: conectate con la web y cargá el mod nuevo de tu categoría. Los vuelos guardados no se pierden.
 >
-> **Si volás F5J, no actualices por ahora:** el mod nuevo de F5J todavía no está publicado. Con el firmware que tenés, la placa sigue volando.
+> El mod nuevo de **F5J** todavía no está publicado. La actualización al firmware 4.5.0 es obligatoria, así que por ahora no se puede volar esa categoría.
 
 ---
 

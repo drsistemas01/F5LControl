@@ -98,9 +98,13 @@
     .fwcap span { display: flex; align-items: center; padding: 7px 14px; font-size: 1rem; color: var(--txt); }
     .fwcap .c { background: #1e6fff; color: #fff; font-size: 1.35rem; letter-spacing: 2px; font-weight: 900; }
     .fwcap .v { border-right: 1.5px solid rgba(30,111,255,.35); color: var(--muted); }
-    .fwcap .h { font-family: ui-monospace, Consolas, monospace; letter-spacing: 2px; }
-    .fwcap .h i { font-style: normal; font-family: inherit; font-size: .7rem; color: var(--muted); margin-right: 6px; letter-spacing: 0; font-weight: 700; }
-    @media (max-width: 440px) { .fwcap { max-width: 100%; } .fwcap span { padding: 6px 9px; font-size: .9rem; } .fwcap .c { font-size: 1.1rem; letter-spacing: 1px; } .fwcap .h { letter-spacing: 1px; } }
+    .fwcap .h { font-family: ui-monospace, Consolas, monospace; letter-spacing: 2px; border-right: 1.5px solid rgba(30,111,255,.35); }
+    /* Web 4.5.0: versión del firmware a la vista. .r agrupa todo menos la categoría: si no entra en el ancho, baja entero al segundo renglón */
+    .fwcap { flex-wrap: wrap; max-width: 100%; }
+    .fwcap .c { flex: 1 0 auto; justify-content: center; }
+    .fwcap .r { flex: 1 0 auto; justify-content: center; align-items: stretch; padding: 0; }
+    .fwcap .h i, .fwcap .f i { font-style: normal; font-family: inherit; font-size: .7rem; color: var(--muted); margin-right: 6px; letter-spacing: 0; font-weight: 700; }
+    @media (max-width: 440px) { .fwcap { border-radius: 16px; } .fwcap span { padding: 6px 8px; font-size: .9rem; } .fwcap .r { padding: 0; } .fwcap .c { font-size: 1.1rem; letter-spacing: 1px; } .fwcap .h { letter-spacing: 1px; } }
     .fwmodo { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 11px; border-radius: 999px; font-weight: 800; font-size: 1.05rem; letter-spacing: .5px; white-space: nowrap; }
     .fwmodo small { font-size: .68rem; font-weight: 600; letter-spacing: 0; opacity: .85; }
     .fwmodo.libre { background: rgba(79,140,255,.16); color: var(--acc); }
@@ -334,6 +338,15 @@
     <b data-i18n="sm_t">⚠️ Esta placa no tiene categoría cargada.</b><br>
     <span style="font-size:.9rem" data-i18n-html="sm_b">No va a volar hasta que le cargues un mod. Elegí la categoría en <b>🏷️ Categoría (mod)</b>.</span><br>
     <button id="btnIrMods" class="mini" style="margin-top:8px" data-i18n="sm_btn">Ir a elegir categoría ↓</button>
+  </div>
+
+  <!-- Web 4.5.0: memoria de vuelos al 80 % o más (fijo: se va solo al liberar lugar) -->
+  <div id="memBan" class="sinmodban hidden">
+    <b id="memBanTxt"></b>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <button id="btnMemVlo" class="sec mini" data-i18n="mem_vlo">⬇️ Bajar .vlo</button>
+      <button id="btnMemBorrar" class="danger mini" data-i18n="btn_borrartodos">🗑 Borrar todos los vuelos</button>
+    </div>
   </div>
 
   <div class="card">
@@ -626,6 +639,18 @@
     </div>
   </div>
 
+  <!-- Web 4.5.0: confirmación antes de bajar el .vlo por Bluetooth -->
+  <div id="vloModal" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:380px;text-align:center">
+      <div class="modal-t" data-i18n="vlo_t">⬇️ ¿Bajar los vuelos?</div>
+      <div id="vloTxt" style="margin-top:6px;color:var(--txt)"></div>
+      <div style="margin-top:12px;padding:8px 10px;border-radius:8px;background:rgba(230,160,0,.12);border:1px solid var(--warn);color:var(--warn);font-size:.82rem;font-weight:600" data-i18n="vlo_warn">No cierres la web ni apagues la placa hasta que termine.</div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button id="vloCancel" class="sec block" data-i18n="del_cancelar">Cancelar</button>
+        <button id="vloOk" class="block" data-i18n="vlo_ok">Bajar</button>
+      </div>
+    </div>
+  </div>
   <div id="delModal" class="modal-bg hidden">
     <div class="modal-card" style="max-width:380px;text-align:center">
       <!-- a) Confirmación -->
@@ -805,7 +830,18 @@
       diag_4:       { es: 'E4 · SIN MOD', en: 'E4 · NO MOD' },
       diag_5:       { es: 'E5 · SIN LCD (firmware anterior a 4.1.0)', en: 'E5 · NO LCD (firmware older than 4.1.0)' },
       ee_fs:        { es: 'Memoria de vuelos usada:', en: 'Flight memory used:' },
-      ee_fs_exp:    { es: 'Al 90% o más, al encender la placa borra sola los vuelos más viejos hasta ~85%.', en: 'At 90% or more, when powered on the board automatically deletes the oldest flights down to ~85%.' },
+      ee_fs_exp:    { es: 'Al 90% o más, al encender la placa borra sola los vuelos más viejos hasta ~{o}%.', en: 'At 90% or more, when powered on the board automatically deletes the oldest flights down to ~{o}%.' },
+      mem_ban:      { es: '⚠️ Memoria de vuelos al {p} %. Bajá los vuelos que quieras guardar y borrá para liberar lugar.', en: '⚠️ Flight memory at {p}%. Download the flights you want to keep and delete to free up space.' },
+      mem_vlo:      { es: '⬇️ Bajar .vlo', en: '⬇️ Download .vlo' },
+      vlo_t:        { es: '⬇️ ¿Bajar los vuelos?', en: '⬇️ Download the flights?' },
+      vlo_txt:      { es: 'Se van a bajar {n} vuelos por Bluetooth. Puede tardar varios minutos.', en: '{n} flights will be downloaded over Bluetooth. It may take several minutes.' },
+      vlo_txt1:     { es: 'Se va a bajar 1 vuelo por Bluetooth. Puede tardar un rato.', en: '1 flight will be downloaded over Bluetooth. It may take a while.' },
+      vlo_warn:     { es: 'No cierres la web ni apagues la placa hasta que termine.', en: 'Do not close the web app or power off the board until it finishes.' },
+      vlo_ok:       { es: 'Bajar', en: 'Download' },
+      vlo_x:        { es: 'Vuelo {x} de {n} · ', en: 'Flight {x} of {n} · ' },
+      vlo_lista:    { es: 'El .vlo se guardó, pero puede faltar algún vuelo: no se pudo comprobar que la lista de la placa llegara completa. Tocá Actualizar y bajalo de nuevo antes de borrar.', en: 'The .vlo was saved, but a flight may be missing: the board list could not be confirmed as complete. Tap Refresh and download again before deleting.' },
+      vlo_incomp:   { es: 'El .vlo se guardó, pero a estos vuelos les pueden faltar muestras que se perdieron por Bluetooth: {l}. Acercate a la placa y bajalo de nuevo antes de borrarlos.', en: 'The .vlo was saved, but these flights may be missing samples lost over Bluetooth: {l}. Move closer to the board and download again before deleting them.' },
+      vlo_ocup:     { es: 'La placa está ocupada. Probá de nuevo en unos segundos.', en: 'The board is busy. Try again in a few seconds.' },
       sm_t:         { es: '⚠️ Esta placa no tiene categoría cargada.', en: '⚠️ This board has no category loaded.' },
       sm_b:         { es: 'No va a volar hasta que le cargues un mod. Elegí la categoría en <b>🏷️ Categoría (mod)</b>.', en: 'It will not fly until you load a mod. Choose it in <b>🏷️ Category (mod)</b>.' },
       sm_btn:       { es: 'Ir a elegir categoría ↓', en: 'Choose category ↓' },
@@ -1032,6 +1068,9 @@
       foot_dev:     { es: 'Desarrollo:', en: 'Development:' },
       foot_soporte: { es: 'Soporte:', en: 'Support:' },
       foot_desc:    { es: 'Proyecto orientado a aeromodelismo F5X (F5L, F5J…) con ESP32-C3.', en: 'Project for F5X aeromodelling (F5L, F5J…) with ESP32-C3.' },
+      sel_mas:      { es: '⬇️ Cargar {k} más… ({x} de {n})', en: '⬇️ Load {k} more… ({x} of {n})' },
+      lista_carg:   { es: 'Cargando vuelos… {x}', en: 'Loading flights… {x}' },
+      lista_fallo:  { es: 'No llegó la lista de vuelos. Tocá Actualizar para pedirla de nuevo.', en: 'The flight list did not arrive. Tap Refresh to request it again.' },
       sel_elegir:   { es: '— elegí un vuelo —', en: '— choose a flight —' },
       corte_acel:   { es: 'Corte por acelerador', en: 'Cutoff by throttle' },
       corte_tiempo: { es: 'Corte por tiempo', en: 'Cutoff by time' },
@@ -1163,7 +1202,7 @@
     const CH_COMMAND = 'f1a70003-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_DATA    = 'f1a70004-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_OTA     = 'f1a70005-5b3c-4d9a-9e21-0a1b2c3d4e5f';   // OTA: bloques de firmware
-    const WEB_VERSION = '4.4.0'; // changelog de la Web en docs/history_WEB.md
+    const WEB_VERSION = '4.5.0'; // changelog de la Web en docs/history_WEB.md
 
     let device, chStatus, chCommand, chData, chOta;
     let flights = [];          // [{id, n, dur}]
@@ -1237,9 +1276,11 @@
     function bajarVueloBT(id) {
       const p = colaDescarga.then(() => new Promise((res, rej) => {
         if (!conectadoBT) { rej(new Error('desconectado')); return; }
+        if (guardaCmdFw() || webViejaBloq) { rej(new Error('actualización obligatoria')); return; }   // Web 4.5.0: enviar() lo omitiría sin avisar y quedaría esperando 15 s
+        $('cargando').classList.remove('hidden');   // la descarga anterior de la cola pudo ocultarlo
         descActiva = { id, res, rej, tmo: null };
         if (modo === 'flight') modo = null;
-        registrosDl = []; const fl = flights.find(x => x.id === id); esperados = fl ? fl.n : 0;
+        registrosDl = []; const fl = flights.find(x => x.id === id); esperados = fl ? (fl.n || 0) : 0;
         opFin(opDescarga); opDescarga = opIni('descarga', 600000);
         descTocar();
         enviar('DOWNLOAD:' + id).catch(e => descFin(e));
@@ -1248,6 +1289,18 @@
       return p;
     }
     let resolverLista = null;      // resuelve al llegar FLIGHTS_END (para borrado en cadena)
+    // Web 4.5.0: lista de a páginas (FW >= 4.5.0, comando LISTP). `flights` tiene SIEMPRE todos los ids: los que no se
+    // cargaron van con n = null (así "Borrar todos", el .vlo y los protegidos usan el total). FW anterior: LIST completa.
+    const FW_PAGINA = '4.5.0', PAG_CANT = 10;
+    let fwHola = '';               // versión del FW según el saludo (el GETCFG puede no haber llegado)
+    let pagFalla = false;          // la lista de a páginas falló en esta conexión: usar la completa
+    let listaTot = null, listaIds = [];   // FLIGHTS_TOTAL / IDS de la lista en curso (total null = lista completa de siempre)
+    let pagTmp = [], resolverPag = null;  // página en curso y su espera
+    let listaTocar = null;         // renueva la espera (por inactividad) de la lista o de la página
+    let fsEspera = null;           // promesa del GETFS en curso
+    let resolverFS = null;         // resuelve al llegar FS_END
+    function pagina() { return !pagFalla && !!fwHola && cmpVer(fwHola, FW_PAGINA) >= 0; }
+    function cmdLista() { return pagina() ? 'LISTP:0,' + PAG_CANT : 'LIST'; }
     let listaIniciada = false;     // se vio FLIGHTS_START desde que se registró la espera de lista
     let delOnMsg = null;           // callback para DELALL* (lo llama onData)
     const FW_DELALL = '4.0.5';     // primer FW que soporta el comando DELALL
@@ -1258,7 +1311,7 @@
     let listasPendientes = 0;      // 4.0.12: LIST sueltos enviados sin su FLIGHTS_END (varios clics en Actualizar)
     let idsProtegidos = null;      // IDs protegidos que informa la placa (línea PROT: tras FLIGHTS_END, FW >= 4.0.9); null = no llegó
     let delErrFlag = false;        // llegó DELETE_FAIL:ERR para el DELETE en curso
-    let fsAvisoLleno = false;      // ya se avisó del 80% en esta sesión
+    let exportando = false, expId = null, expPref = '';   // Web 4.5.0: bajada del .vlo en curso, vuelo actual y "Vuelo x de n · "
     let serieVis = { alt: true, pin: true, pout: true, motor: true };  // series visibles (colorear por motor ON por defecto)
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -1266,9 +1319,10 @@
       const n = registrosDl.length;
       const pct = esperados > 0 ? Math.min(100, Math.round(n / esperados * 100)) : 0;
       $('cargBar').style.width = pct + '%';
-      $('cargTxt').textContent = esperados > 0
+      const pref = (exportando && descActiva && descActiva.id === expId) ? expPref : '';
+      $('cargTxt').textContent = pref + (esperados > 0
         ? `${t('cargando')}  ${n} / ${esperados}  (${pct}%)`
-        : `${t('cargando')}  ${n}`;
+        : `${t('cargando')}  ${n}`);
     }
 
     const $ = (id) => document.getElementById(id);
@@ -1399,6 +1453,7 @@
       $('estadoEquipo').classList.toggle('hidden', !conectadoBT);   // estado del equipo: solo con placa por BT
       $('btnBorrar').classList.toggle('hidden', !conectadoBT);
       if (!conectadoBT) { $('fsBox').classList.add('hidden'); fsData = {}; }   // memoria: solo con placa conectada
+      renderMemBan();
       if (!conectadoBT) debugOn = false;   // sin placa por BT no hay debug posible (y el reboot lo apaga)
       reflejarDebug();
       actualizarBotonesExport();
@@ -1412,8 +1467,15 @@
       if (!conectado) conectando = conexionPedidos = false;
       if (!conectado) { descFin(new Error('desconectado')); opLimpiar(); saludando = false; panelOcupado(false); if (resolverHola) { const r = resolverHola; r('desc'); } }   // 4.0.14: ninguna operación queda "en curso" tras desconectar
       if (!conectado && borrandoTodos) delConexionPerdida();
+      if (!conectado) {   // Web 4.5.0: ninguna espera de lista/página/memoria queda colgada
+        if (resolverLista) { const r = resolverLista; resolverLista = null; r(false); }
+        if (resolverPag) resolverPag(false);
+        if (resolverFS) resolverFS(false);
+        listaEnCurso = 0; listasPendientes = 0;
+      }
+      if (!conectado) vloCancelarConfirm();
       if (!conectado) delCancelarConfirm();   // confirmación de borrar-todos abierta: se cancela al desconectar
-      if (conectado) { skelPoner(); modoArchivo = false; vuelosCache = {}; cfgReintentado = false; updModalMostrado = false; }
+      if (conectado) { skelPoner(); modoArchivo = false; vuelosCache = {}; flights = []; fwHola = ''; pagFalla = false; $('selVuelo').innerHTML = '<option value="">' + t('lista_carg').replace('{x}', '') + '</option>'; cfgReintentado = false; updModalMostrado = false; }
       else skelQuitar();   // nunca queda un shimmer colgado tras desconectar
       // 4.0.13: (arriba, al conectar) el modal de actualización vuelve a salir en cada conexión (updModalMostrado = false)
       updCfgListo = false;                                  // 4.0.13: hasta el GETCFG nuevo no se juzga el FW (evita aviso falso tras OTA o con otra placa)
@@ -1426,7 +1488,7 @@
     // La guarda de comandos sigue activa también mientras se espera confirmar la OTA (reinicio / reconexión / rollback): se libera recién con el GETCFG que confirma la versión.
     function guardaCmdFw() { return !!(updFwOblig && conectadoBT && !webViejaBloq); }
     function bloqueoTotalFw() { return !!(updFwOblig && conectadoBT && !webViejaBloq && !(otaPendConfirmar && !updCfgListo)); }
-    const CMD_PERMITIDOS_BLOQ = /^(HOLA:|GETCFG$|LIST$|GETFS$|OTA_)/;   // conexión, versión y OTA
+    const CMD_PERMITIDOS_BLOQ = /^(HOLA:|GETCFG$|LIST$|LISTP:|GETFS$|OTA_)/;   // conexión, versión y OTA
     async function enviar(cmd) {
       if (guardaCmdFw() && !CMD_PERMITIDOS_BLOQ.test(cmd)) { log('Comando omitido (actualización obligatoria pendiente): ' + cmd); return; }
       if (webViejaBloq && !cmd.startsWith('HOLA:')) { log('Comando omitido (la placa pide una web más nueva): ' + cmd); return; }   // 4.0.14
@@ -1615,7 +1677,7 @@
         enviar('HOLA:' + WEB_VERSION).catch(e => { log('Error HOLA: ' + e.message); if (resolverHola) resolverHola('error'); });
         const r = await w;
         if (r.startsWith('vieja:')) { mostrarWebVieja(r.substring(6)); return false; }
-        if (r.startsWith('ok:')) { holaOkConn = true; log('Saludo OK (FW ' + r.substring(3) + ')'); return true; }
+        if (r.startsWith('ok:')) { holaOkConn = true; fwHola = r.substring(3).trim(); log('Saludo OK (FW ' + r.substring(3) + ')'); return true; }
         if (r === 'desc') return true;
         if (r === 'basura') { modo = null; log('Saludo: respuesta desconocida -> FW viejo'); return true; }   // cualquier otra línea = FW viejo
         if (r === 'error') break;
@@ -1632,7 +1694,7 @@
       webViejaBloq = true;
       $('wvTit').textContent = t('wv_t').replace('{min}', String(min || '?').replace(/[^\w.\-]/g, '').slice(0, 20));
       $('webViejaBan').classList.remove('hidden');
-      ['panel', 'estadoEquipo', 'fwModo', 'bloqBan', 'sinLcdBan', 'sinModBan', 'cargando'].forEach(id => $(id).classList.add('hidden'));
+      ['panel', 'estadoEquipo', 'fwModo', 'memBan', 'bloqBan', 'sinLcdBan', 'sinModBan', 'cargando'].forEach(id => $(id).classList.add('hidden'));
       try { aplicarUpdUI(); } catch (e) {}
       log('La placa pide una web más nueva: ' + min);
     }
@@ -1667,29 +1729,24 @@
         // Pedidos ENCADENADOS (Web 3.1.20): el firmware guarda UN solo comando BLE a la vez;
         // si llegan dos juntos, el segundo pisa al primero (así se perdía el GETCFG al
         // conectar y quedaban vacíos el estado del equipo y la configuración).
-        // Orden: LIST -> (espera FLIGHTS_END) -> GETCFG con reintento -> GETFS.
+        // Orden (Web 4.5.0): GETCFG con reintento -> GETFS (espera FS_END) -> lista de vuelos.
         conectando = conexionPedidos = true;
         modo = null;
         try {
           let sigue = false;
           try { sigue = await saludarPlaca(); } finally { if (!vieja()) { saludando = false; panelOcupado(false); } }
           if (vieja()) return;
-          if (!sigue) { conexionPedidos = false; return; }   // 4.0.14: la placa pide una web más nueva -> no se manda nada más
-          const pl = esperarLista();
-          await pedirLista();
-          await pl;
-          await sleep(150);
-          if (vieja()) return;
-          await pedirConfigSeguro();
-        } finally { if (!vieja()) { conectando = false; skelQuitar(); } }   // pase lo que pase con el pedido de config, se saca el skeleton
-        await sleep(150);
+          if (!sigue) { conectando = conexionPedidos = false; return; }   // 4.0.14: la placa pide una web más nueva -> no se manda nada más
+          await pedirConfigSeguro();   // Web 4.5.0: primero la configuración (rápida) y al final los vuelos (lentos si hay muchos)
+        } finally { if (!vieja()) skelQuitar(); }   // pase lo que pase con el pedido de config, se saca el skeleton
         if (vieja()) return;
         await pedirFS();
-        await sleep(400);
+        if (vieja()) return;
+        try { await cargarLista(); } finally { if (!vieja()) conectando = false; }
         if (!vieja()) conexionPedidos = false;
       } catch (e) {
         if (vieja() && conectadoBT) return;   // ya hay otra conexión: el error es de la anterior
-        conexionPedidos = false;
+        conectando = conexionPedidos = false;
         skelQuitar();
         mostrarAviso(t('av_noconn_pre') + e.message + t('av_noconn_suf'), 'var(--err)');
         log('Error: ' + e.message);
@@ -1734,8 +1791,18 @@
       }
       if (txt === 'DELETE_FAIL:ULTIMO') { log(t('del_ultimo')); alert(t('del_ultimo')); return; }   // FW 4.0.9: la lista llega a continuación y reconcilia sola
       switch (txt) {
-        case 'FLIGHTS_START': modo = 'list';   flightsTmp = []; idsProtegidos = null; listaIniciada = true; return;
-        case 'FLIGHTS_END':   if (listasPendientes > 0) listasPendientes--; if (!listasPendientes) listaEnCurso = 0; flights = flightsTmp.slice(); renderLista(); log(`Lista: ${flights.length} vuelos`); if (!borrandoTodos && !conectando) pedirFS(); if (resolverLista && listaIniciada) { const r = resolverLista; resolverLista = null; r(true); } return;  // refresca memoria; resuelve borrado en cadena
+        case 'PAG_START':     modo = resolverPag ? 'pag' : null; pagTmp = []; if (listaTocar) listaTocar(); return;
+        case 'PAG_END':       if (modo === 'pag') { modo = null; if (resolverPag) resolverPag(true); } return;
+        case 'LISTP_FAIL':    if (resolverPag) resolverPag(false); return;
+        case 'FLIGHTS_START': modo = 'list';   listaTot = null; listaIds = []; if (listaTocar) listaTocar(); flightsTmp = []; idsProtegidos = null; listaIniciada = true; return;
+        case 'FLIGHTS_END':   if (listasPendientes > 0) listasPendientes--; if (!listasPendientes) listaEnCurso = 0;
+          modo = null;
+          if (!publicarLista()) {   // Web 4.5.0: se perdió alguna línea de ids: queda la lista anterior y el que la pidió reintenta
+            log(`Lista incompleta: ${listaIds.length} ids de ${listaTot}`);
+            if (resolverLista && listaIniciada) { const r = resolverLista; resolverLista = null; r(false); }
+            return;
+          }
+          renderLista(); log(`Lista: ${flights.length} vuelos`); if (!borrandoTodos && !conectando) pedirFS(); if (resolverLista && listaIniciada) { const r = resolverLista; resolverLista = null; r(true); } return;  // refresca memoria; resuelve borrado en cadena
         case 'START':         if (!descActiva) { log('START sin descarga activa (ignorado)'); return; }
                               modo = 'flight'; registrosDl = []; motivoTmp = 0; modInfoTmp = null; acorteTmp = null; corteXTmp = null; acorteDtTmp = null; amaxTmp = null; descTocar(); actualizarProgreso(); return;
         case 'END': {         // 4.0.14: el vuelo se guarda con el id de la descarga ACTIVA (serializada), no con selectedId
@@ -1760,7 +1827,7 @@
         case 'PWM_START':     modo = 'pwm';    pwmData = {}; return;
         case 'PWM_END':       renderPwm(pwmData); return;
         case 'FS_START':      modo = 'fs';     fsData = {}; return;
-        case 'FS_END':        renderFS(fsData); delMemCompletar(); return;
+        case 'FS_END':        renderFS(fsData); delMemCompletar(); if (resolverFS) resolverFS(true); return;
       }
       if (txt.startsWith('PWMLIVE:')) { renderPwmLive(txt.substring(8)); return; }
       if (modo === 'flight' && descActiva) descTocar();   // solo las líneas del vuelo (MOTIVO/MODINFO/CORTEX/ACORTE/filas) renuevan el timeout; PWMLIVE y demás NO
@@ -1788,8 +1855,17 @@
         return;
       }
       if (modo === 'list') {
-        const p = txt.split(',');            // id,registros,duracion
-        if (p.length >= 3) flightsTmp.push({ id: +p[0], n: +p[1], dur: +p[2] });
+        if (txt.startsWith('FLIGHTS_TOTAL:')) { listaTot = parseInt(txt.substring(14), 10); if (listaTocar) listaTocar(); return; }   // Web 4.5.0
+        if (txt.startsWith('IDS:')) { listaIds.push(...leerIds(txt.substring(4))); if (listaTocar) listaTocar(); return; }
+        const f = leerFila(txt);             // id,registros,duracion
+        if (f) {
+          flightsTmp.push(f);
+          if (listaEnCurso) listaEnCurso = Date.now();
+          if (listaTocar) listaTocar();
+          if (!flights.length) $('selVuelo').innerHTML = '<option value="">' + t('lista_carg').replace('{x}', flightsTmp.length) + '</option>';
+        }
+      } else if (modo === 'pag') {
+        const f = leerFila(txt); if (f) { pagTmp.push(f); if (listaTocar) listaTocar(); }
       } else if (modo === 'flight') {
         const p = txt.split(',');            // tiempo,altura[,pwm_in,pwm_out]
         if (p.length >= 4) { registrosDl.push({ t: +p[0], a: +p[1], pwmIn: +p[2], pwmOut: +p[3] }); actualizarProgreso(); }
@@ -2100,7 +2176,7 @@
     // ---- Acciones ----
     async function pedirLista() { if (opBorrando || borrandoTodos) { log('LIST omitido: hay un borrado en curso'); return; }   // 4.0.12: no pisar el DELETE (buzón único del FW)
       listasPendientes++; listaEnCurso = Date.now();   // hasta su FLIGHTS_END, un DELETE no puede registrar su espera (tomaría esta lista)
-      try { await enviar('LIST'); } catch (e) { if (listasPendientes > 0) listasPendientes--; if (!listasPendientes) listaEnCurso = 0; log('Error LIST: ' + e.message); } }
+      try { await enviar(cmdLista()); } catch (e) { if (listasPendientes > 0) listasPendientes--; if (!listasPendientes) listaEnCurso = 0; log('Error LIST: ' + e.message); } }
     async function pedirConfig() { try { await enviar('GETCFG'); } catch (e) { log('Error GETCFG: ' + e.message); } }
     // GETCFG confiable: espera CFG_END (hasta 3 s) y reintenta hasta 3 veces si no llega
     // o llega incompleto (falta VERSION/BARO). Se usa al conectar y después de guardar.
@@ -2124,11 +2200,128 @@
       }
       return false;
     }
-    async function pedirFS() { if (!conectadoBT) return; try { await enviar('GETFS'); } catch (e) { log('Error GETFS: ' + e.message); } }
+    // Web 4.5.0: se resuelve al llegar FS_END (o a los 3 s), para no mandar otro pedido encima (buzón único del FW)
+    async function pedirFS() {
+      if (!conectadoBT) return;
+      if (resolverFS) resolverFS(false);
+      const p = new Promise(res => {
+        const fin = ok => { clearTimeout(to); if (resolverFS === fin) resolverFS = null; res(ok); };
+        const to = setTimeout(() => fin(false), 3000);
+        resolverFS = fin;
+      });
+      fsEspera = p;
+      const mia = resolverFS;
+      try { await enviar('GETFS'); } catch (e) { log('Error GETFS: ' + e.message); mia(false); }
+      return p;
+    }
+    // ---- Lista de vuelos (Web 4.5.0) ----
+    function leerFila(txt) {   // "id,registros,duracion" estricto (null si no es una fila)
+      const m = /^(\d{1,5}),(\d+),(-?\d+(?:\.\d+)?)$/.exec(txt);
+      return m && +m[1] > 0 ? { id: +m[1], n: +m[2], dur: +m[3] } : null;
+    }
+    function leerIds(txt) {    // "435-564,570" -> [435,…,564,570]
+      const o = [];
+      for (const q of txt.split(',')) {
+        const m = /^(\d{1,5})(?:-(\d{1,5}))?$/.exec(q.trim()); if (!m) continue;
+        const a = +m[1], b = m[2] ? +m[2] : a;
+        if (a < 1 || b < a || b > 65535) continue;
+        for (let i = a; i <= b; i++) o.push(i);
+      }
+      return o;
+    }
+    // Pasa la lista recibida a `flights`. false = llegaron menos ids que los anunciados (se perdió una línea): no se toca nada.
+    function publicarLista() {
+      if (listaTot === null) {
+        if (pagina()) return false;   // con páginas el total es obligatorio: se perdió esa línea
+        flights = flightsTmp.slice(); return true;
+      }
+      const ids = [...new Set(listaIds)];
+      if (ids.length !== listaTot || idsProtegidos === null) return false;   // también si se perdió PROT: (diría que se borra uno de más)
+      const det = new Map(flights.filter(f => f.n !== null).map(f => [f.id, f]));   // detalles ya cargados: se conservan
+      flightsTmp.forEach(f => det.set(f.id, f));
+      flights = ids.map(id => det.get(id) || { id, n: null, dur: null });
+      return true;
+    }
+    function bloquearCfg(quien, on) {   // configuración inerte mientras la placa atiende otra cosa (atiende un comando a la vez)
+      if (on) cfgBloqueos.add(quien); else cfgBloqueos.delete(quien);
+      const c = $('cfgCard'), b = cfgBloqueos.size > 0;
+      c.style.opacity = b ? '.55' : '';
+      if (b) c.setAttribute('inert', ''); else c.removeAttribute('inert');
+    }
+    const cfgBloqueos = new Set();
+    // Pide la lista y espera que llegue bien. De a páginas: 2 intentos; si falla, la lista completa de siempre.
+    async function cargarLista() {
+      const con = modConn, op = opIni('lista', 180000);
+      bloquearCfg('lista', true); $('btnActualizar').disabled = true;
+      try {
+        for (let i = 1; i <= 3 && conectadoBT && con === modConn; i++) {
+          const pl = esperarLista();
+          await pedirLista();
+          if (await pl) return true;
+          if (con !== modConn || !conectadoBT) return false;
+          log('Lista sin respuesta o incompleta (intento ' + i + ')');
+          listaEnCurso = 0; listasPendientes = 0;
+          if (!pagina()) break;                 // la completa ya esperó 15 s sin noticias: no insistir
+          if (i === 2) pagFalla = true;
+        }
+        if (conectadoBT && con === modConn) { if (!flights.length) renderLista(); mostrarToast(t('lista_fallo')); }
+        return false;
+      } finally { opFin(op); if (con === modConn || !conectadoBT) { bloquearCfg('lista', false); $('btnActualizar').disabled = false; } }
+    }
+    function actualizarLista() { if (vloOcupada() || descActiva) { mostrarToast(t('vlo_ocup')); return; } cargarLista(); }
+    // Pide el detalle de los `cant` vuelos siguientes; devuelve cuántos nuevos llegaron. Arranca en el primero sin
+    // detalle: si una fila se perdió, se vuelve a pedir sola.
+    async function pedirPagina(cant) {
+      const sinDet = flights.filter(f => f.n === null).map(f => f.id);
+      if (!sinDet.length || !conectadoBT) return 0;
+      const con = modConn;
+      const p = new Promise(res => {
+        let to = null;
+        const fin = ok => { clearTimeout(to); listaTocar = null; if (resolverPag === fin) resolverPag = null; res(ok); };
+        listaTocar = () => { clearTimeout(to); to = setTimeout(() => fin(false), 6000); };
+        resolverPag = fin; listaTocar();
+      });
+      const mia = resolverPag;
+      try { await enviar('LISTP:' + (Math.max(...sinDet) + 1) + ',' + cant); } catch (e) { log('Error LISTP: ' + e.message); mia(false); }
+      await p;
+      if (con !== modConn) return 0;
+      let nuevas = 0;
+      pagTmp.forEach(f => { const v = flights.find(x => x.id === f.id); if (v) { if (v.n === null) nuevas++; v.n = f.n; v.dur = f.dur; } });
+      pagTmp = [];
+      return nuevas;
+    }
+    async function cargarMas() {
+      if (!conectadoBT) return;
+      if (vloOcupada() || descActiva) { mostrarToast(t('vlo_ocup')); return; }
+      if (!flights.some(f => f.n === null)) return;
+      const con = modConn, op = opIni('pagina', 60000);
+      bloquearCfg('pag', true); $('selVuelo').disabled = true; $('btnActualizar').disabled = true;
+      try {
+        const nuevas = await pedirPagina(PAG_CANT);
+        if (!nuevas && conectadoBT) mostrarToast(t('lista_fallo'));
+      } finally {
+        opFin(op); $('selVuelo').disabled = false;
+        if (con === modConn || !conectadoBT) { bloquearCfg('pag', false); $('btnActualizar').disabled = false; }
+        renderLista();
+      }
+    }
 
     // --- Memoria de vuelos (LittleFS) — solo informativo ---
     const fmtKB = b => (b >= 1024 * 1024) ? (b / 1024 / 1024).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
     const FS_AVISO_PCT = 80;   // umbral de aviso "memoria llenándose"
+    // Web 4.5.0: % de memoria ocupada (null = todavía no hay dato)
+    function memPct(d) {
+      const total = +d.TOTAL || 0;
+      if (total <= 0) return null;
+      return (d.PCT !== undefined) ? +d.PCT : Math.round((+d.USADO || 0) * 100 / total);
+    }
+    // Web 4.5.0: banner fijo de memoria casi llena (reemplaza la ventana emergente que salía una vez por sesión)
+    function renderMemBan() {
+      const pct = memPct(fsData);
+      const ver = conectadoBT && !placaBloqueada && !webViejaBloq && pct !== null && pct >= FS_AVISO_PCT;
+      if (ver) $('memBanTxt').textContent = t('mem_ban').replace('{p}', pct);
+      $('memBan').classList.toggle('hidden', !ver);
+    }
     function renderFS(d) {
       if (modoArchivo) { $('fsBox').classList.add('hidden'); return; }   // en archivo no hay placa
       const total = +d.TOTAL || 0, usado = +d.USADO || 0;
@@ -2142,20 +2335,13 @@
         $('fsBox').classList.remove('hidden');
         return;
       }
-      const pct = (d.PCT !== undefined) ? +d.PCT : Math.round(usado * 100 / total);
+      const pct = memPct(d);
       const lleno = pct >= FS_AVISO_PCT;
       $('fsBar').style.width = Math.min(100, pct) + '%';
       $('fsBar').style.background = lleno ? 'var(--warn)' : 'var(--acc)';
       $('fsTxt').style.color = lleno ? 'var(--warn)' : '';
       $('fsTxt').textContent = `${lleno ? '⚠️ ' : ''}${fmtKB(usado)} usados / ${fmtKB(total)} (${pct}%)`;
       $('fsBox').classList.remove('hidden');
-      // Aviso emergente una sola vez por sesión al cruzar el umbral
-      if (lleno && !fsAvisoLleno) {
-        fsAvisoLleno = true;
-        alert(`⚠️ La memoria de vuelos está al ${pct}%.\nConviene descargar los vuelos que necesites y borrarlos para liberar espacio.`);
-      } else if (!lleno) {
-        fsAvisoLleno = false;   // rearmar el aviso si vuelve a bajar (ej. tras borrar)
-      }
     }
     // --- PWM del receptor (debug) ---
     function renderPwm(d) {
@@ -2437,12 +2623,11 @@
       } else dEl.classList.add('hidden');
       // 3) Memoria de vuelos: % ocupado (discreto < 80%; aviso desde 80% con la explicación de la auto-purga)
       const fEl = $('eeFs');
-      const total = +fsData.TOTAL || 0, usado = +fsData.USADO || 0;
-      if (conectadoBT && total > 0) {
-        const pct = (fsData.PCT !== undefined) ? +fsData.PCT : Math.round(usado * 100 / total);
+      const pct = memPct(fsData);
+      if (conectadoBT && pct !== null) {
         const aviso = pct >= FS_AVISO_PCT;
         fEl.classList.toggle('warn', aviso);
-        fEl.textContent = (aviso ? '⚠️ ' : '') + t('ee_fs') + ' ' + pct + '%' + (aviso ? ' — ' + t('ee_fs_exp') : '');
+        fEl.textContent = (aviso ? '⚠️ ' : '') + t('ee_fs') + ' ' + pct + '%' + (aviso ? ' — ' + t('ee_fs_exp').replace('{o}', cfg.VERSION && cmpVer(cfg.VERSION, '4.4.0') >= 0 ? 70 : 85) : '');
         fEl.classList.remove('hidden');
       } else fEl.classList.add('hidden');
     }
@@ -2550,7 +2735,7 @@
       renderEeExtra();
       $('bloqTxt').innerHTML = motivos.join('<br>');
       $('bloqBan').classList.toggle('hidden', !placaBloqueada);
-      if (placaBloqueada) { $('panel').classList.add('hidden'); $('estadoEquipo').classList.add('hidden'); $('fwModo').classList.add('hidden'); log('Placa bloqueada para la web 4.0: ' + motivos.join(' / ').replace(/<[^>]+>/g, '')); }
+      if (placaBloqueada) { $('panel').classList.add('hidden'); $('estadoEquipo').classList.add('hidden'); $('fwModo').classList.add('hidden'); renderMemBan(); log('Placa bloqueada para la web 4.0: ' + motivos.join(' / ').replace(/<[^>]+>/g, '')); }
       $('sinModBan').classList.toggle('hidden', !(conectadoBT && !placaBloqueada && esFw4() && !cfg.MOD));
       // Mod viejo (FW 4.3.0+): el mismo cartel con otro texto (se cambia la clave i18n para que siga al idioma)
       const kT = cfg.MODVIEJO ? 'sm_t_v' : 'sm_t', kB = cfg.MODVIEJO ? 'sm_b_v' : 'sm_b';
@@ -2603,10 +2788,11 @@
           // Web 4.0.5: cápsula "F5J | v1 | huella 7E80" (categoría en azul, huella en letra de código)
           tag.className = 'fwcap';
           tag.innerHTML = '<span class="c">' + escHtml(cfg.MODNOMBRE || cfg.MODSPLASH || cfg.MOD) + '</span>' +
-                          '<span class="v">v' + escHtml(cfg.MODVER || '?') + '</span>' +
-                          '<span class="h"><i>' + t('mod_huella') + '</i>' + escHtml(cfg.MODHUELLA || '----') + '</span>';
+                          '<span class="r"><span class="v">v' + escHtml(cfg.MODVER || '?') + '</span>' +
+                          '<span class="h"><i>' + t('mod_huella') + '</i>' + escHtml(cfg.MODHUELLA || '----') + '</span>' +
+                          '<span class="f"><i>FW</i>' + escHtml(cfg.VERSION) + '</span></span>';   // Web 4.5.0: versión del firmware
         } else {
-          tag.className = 'fwmodo sinmod'; tag.innerHTML = (cfg.MODVIEJO ? (getLang() === 'en' ? 'OLD MOD' : 'MOD VIEJO') : (getLang() === 'en' ? 'NO MOD' : 'SIN MOD')) + ' <small>' + (getLang() === 'en' ? 'load a category' : 'cargá una categoría') + '</small>';
+          tag.className = 'fwmodo sinmod'; tag.innerHTML = (cfg.MODVIEJO ? (getLang() === 'en' ? 'OLD MOD' : 'MOD VIEJO') : (getLang() === 'en' ? 'NO MOD' : 'SIN MOD')) + ' <small>' + (getLang() === 'en' ? 'load a category' : 'cargá una categoría') + ' · FW ' + escHtml(cfg.VERSION) + '</small>';
         }
         box.classList.remove('hidden'); return;
       }
@@ -2701,17 +2887,21 @@
 
     function placaOcupada() {
       if (listaEnCurso && Date.now() - listaEnCurso > 8000) { listaEnCurso = 0; listasPendientes = 0; }   // LIST suelto sin respuesta: no trabar para siempre
-      return opBorrando || borrandoTodos || conectando || !!resolverLista || !!delOnMsg || !!listaEnCurso;
+      return opBorrando || borrandoTodos || exportando || conectando || !!resolverLista || !!resolverPag || !!resolverFS || !!delOnMsg || !!listaEnCurso;
     }
     async function borrarVuelo(id) {
-      if (placaOcupada()) { log(t('del_ocupado')); return; }
+      if (placaOcupada() || descActiva || hayOp()) { log(t('del_ocupado')); mostrarToast(t('vlo_ocup')); return; }
       opBorrando = true; delErrFlag = false;
       const op = opIni('borrar', 60000);
       actualizarBtnBorrar(); actualizarBtnBorrarTodos();
       try {
         const pl = esperarLista(8000);       // se registra JUSTO antes de enviar: solo acepta un FLIGHTS_START posterior al DELETE
         await enviar('DELETE:' + id);
-        const ok = await pl;                 // el ESP responde con la lista actualizada (y puede rechazar el vuelo)
+        let ok = await pl;                   // el ESP responde con la lista actualizada (y puede rechazar el vuelo)
+        if (!ok && conectadoBT) {            // Web 4.5.0: se perdió la lista (el DELETE no se repite): pedirla para saber cómo quedó
+          const pl2 = esperarLista(8000);
+          await enviar(cmdLista()); ok = await pl2;
+        }
         if (!ok) { log(t('del_sinresp')); alert(t('del_sinresp')); }
         else if (delErrFlag && flights.some(f => f.id === id)) { const m = t('del_err').replace('{id}', id); log(m); alert(m); }
         else if (!flights.some(f => f.id === id)) {   // solo si de verdad desapareció de la lista
@@ -2727,8 +2917,11 @@
       const b = $('btnBorrarTodos');
       const prot = protegidosIds();
       const hay = flights.filter(f => !prot.includes(f.id)).length > 0;   // con FW >= 4.0.9 los protegidos no se borran
-      b.disabled = !hay || opBorrando;
+      b.disabled = !hay || opBorrando || exportando;
       b.title = hay ? 'Borra todos los vuelos guardados' : (prot.length && flights.length > 0 ? t('del_nada') : 'No hay vuelos para borrar');
+      $('btnMemBorrar').disabled = b.disabled; $('btnMemBorrar').title = b.title;   // Web 4.5.0: mismos botones en el banner de memoria
+      $('btnMemVlo').disabled = !flights.length || exportando;
+      renderMemBan();
     }
 
     // FW >= 4.0.9: el FW protege el último vuelo. Con FW viejo todo como siempre.
@@ -2744,7 +2937,7 @@
     function actualizarBtnBorrar() {
       const b = $('btnBorrar');
       const prot = selectedId != null && protegidosIds().includes(selectedId);
-      b.disabled = prot || opBorrando || borrandoTodos;
+      b.disabled = prot || opBorrando || borrandoTodos || exportando;
       b.title = prot ? t('del_ultimo') : '';
     }
 
@@ -2753,9 +2946,11 @@
     function esperarLista(ms = 15000) {
       return new Promise(res => {
         listaIniciada = false;
-        const to = setTimeout(() => { if (resolverLista === fin) resolverLista = null; res(false); }, ms);
-        const fin = (ok = true) => { clearTimeout(to); res(ok); };
-        resolverLista = fin;
+        // Web 4.5.0: ms es de INACTIVIDAD (cada línea de la lista la renueva): con muchos vuelos la lista completa pasa los 15 s
+        let to = null;
+        const tocar = () => { clearTimeout(to); to = setTimeout(() => { if (resolverLista === fin) resolverLista = null; fin(false); }, ms); };
+        const fin = (ok = true) => { clearTimeout(to); if (listaTocar === tocar) listaTocar = null; res(ok); };
+        resolverLista = fin; listaTocar = tocar; tocar();
       });
     }
 
@@ -2787,9 +2982,8 @@
     }
     function delMemCompletar() {   // al llegar FS_END: completa "Memoria libre: P %"
       if (!delMemPend || !delFinal) return;
-      const total = +fsData.TOTAL || 0, usado = +fsData.USADO || 0;
-      if (total <= 0) return;
-      const pctUsado = (fsData.PCT !== undefined) ? +fsData.PCT : Math.round(usado * 100 / total);   // PCT = % USADO (como renderFS)
+      const pctUsado = memPct(fsData);
+      if (pctUsado === null) return;   // PCT = % USADO (como renderFS)
       $('delMem').textContent = t('del_mem').replace('{p}', Math.max(0, Math.min(100, 100 - pctUsado)));
       delMemPend = false;
     }
@@ -2879,7 +3073,7 @@
 
     async function borrarTodos() {
       if (delOkRes) return;   // ya hay una confirmación abierta: no abrir otra
-      if (!conectadoBT || conectando || borrandoTodos) return;
+      if (!conectadoBT || conectando || borrandoTodos || exportando || vloOkRes) return;
       if (otaOnMsg || !$('otaModal').classList.contains('hidden')) return;   // OTA en curso
       const ids = [...new Set(flights.map(f => f.id))];
       if (ids.length === 0) return;
@@ -2889,8 +3083,10 @@
       const protIds = protegidosIds();
       const nBorrar = ids.filter(id => !protIds.includes(id)).length;
       if (prot && nBorrar <= 0) { alert(t('del_nada')); return; }
+      if (vloOcupada() || descActiva) { mostrarToast(t('vlo_ocup')); return; }   // Web 4.5.0: no superponer con una lista, página o descarga
       if (!(await delConfirmar(nBorrar, protIds))) return;
       if (!conectadoBT) { $('delModal').classList.add('hidden'); return; }
+      if (vloOcupada() || descActiva) { $('delModal').classList.add('hidden'); mostrarToast(t('vlo_ocup')); return; }   // empezó algo con el cartel abierto
       delVista('prog');
       delFinal = false; delPerdida = false; delMemPend = false;
       $('delTit').textContent = t('del_prog_t');
@@ -2911,7 +3107,7 @@
         if (delPerdida) r.estado = 'conn';
         if (r.estado === 'timeout' && conectadoBT) {   // resincronizar la lista
           const pl = esperarLista(8000);
-          try { await enviar('LIST'); } catch (e) { log('Error LIST: ' + e.message); }
+          try { await enviar(cmdLista()); } catch (e) { log('Error LIST: ' + e.message); }
           // si la placa sigue ocupada y la lista no llegó, NO mandar GETFS (pisaría el LIST en el buzón único del FW)
           if (!(await pl)) pedirMemFinal = false;
           if (delPerdida) r.estado = 'conn';
@@ -2963,9 +3159,11 @@
       }
       flights.sort((a, b) => b.id - a.id);   // descendente: el más reciente primero
       const opts = [`<option value="">${t('sel_elegir')}</option>`];
-      flights.forEach(f => {
+      const conDet = flights.filter(f => f.n !== null), faltan = flights.length - conDet.length;
+      conDet.forEach(f => {
         opts.push(`<option value="${f.id}">${t('flight_word')} ${f.id}  ·  ${f.n} ${t('reg_word')}  ·  ${f.dur} s</option>`);
       });
+      if (faltan) opts.push(`<option value="mas">${t('sel_mas').replace('{k}', Math.min(PAG_CANT, faltan)).replace('{x}', conDet.length).replace('{n}', flights.length)}</option>`);   // Web 4.5.0
       sel.innerHTML = opts.join('');
       if (selectedId != null && flights.some(f => f.id === selectedId)) sel.value = String(selectedId);
     }
@@ -3753,17 +3951,112 @@
     function descargarVuelo(id) {           // promesa: descarga un vuelo y lo cachea (BT)
       if (vuelosCache[id]) return Promise.resolve();
       $('cargBar').style.width = '0%';   // 4.0.14: ya no cambia el vuelo seleccionado ni pisa lo que se está mostrando
-      $('cargTxt').textContent = `${t('dl_flight')} ${id}…`;
+      $('cargTxt').textContent = (exportando ? expPref : '') + `${t('dl_flight')} ${id}…`;
       $('cargando').classList.remove('hidden');
       return bajarVueloBT(id);               // 4.0.14: serializada, con timeout por inactividad y reject por desconexión
     }
 
+    // Web 4.5.0: confirmación de la bajada (true = bajar)
+    let vloOkRes = null;
+    function vloResponder(ok) { if (!vloOkRes) return; const r = vloOkRes; vloOkRes = null; $('vloModal').classList.add('hidden'); r(ok); }
+    function vloCancelarConfirm() { vloResponder(false); }
+    function vloConfirmar(n) {
+      return new Promise(res => {
+        $('vloTxt').textContent = n === 1 ? t('vlo_txt1') : t('vlo_txt').replace('{n}', n);
+        $('vloModal').classList.remove('hidden');
+        vloOkRes = res;
+        try { $('vloCancel').focus(); } catch (e) {}
+      });
+    }
+    $('vloCancel').onclick = vloCancelarConfirm;
+    $('vloOk').onclick = () => vloResponder(true);
+    $('vloModal').addEventListener('click', e => { if (e.target === $('vloModal')) vloCancelarConfirm(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') vloCancelarConfirm(); });
+    // El FW atiende UN comando a la vez: no arrancar la bajada con otra operación en curso (una descarga suelta sí: van en cola)
+    function vloOcupada() {
+      return placaOcupada() || conexionPedidos || otaEnCurso || !$('otaModal').classList.contains('hidden') ||
+             [...opsActivas.values()].some(o => o.nombre !== 'descarga');
+    }
+    // Mientras se baja: sin borrar, sin pedir la lista y con la configuración inerte (cualquier comando pisaría la descarga)
+    function setExportando(on) {
+      exportando = on; if (!on) { expId = null; expPref = ''; }
+      $('btnExportar').disabled = on; $('btnActualizar').disabled = on;
+      bloquearCfg('vlo', on);
+      if (!on) renderLista();
+      actualizarBtnBorrar(); actualizarBtnBorrarTodos();
+    }
+
+    // ¿La lista tiene todos los vuelos de la placa? De a páginas ya lo garantiza FLIGHTS_TOTAL. La lista completa (FW anterior
+    // o respaldo) no trae el total: se compara con "VUELOS: N" de STATUS (es una lectura, no usa el buzón de comandos).
+    async function listaCompleta() {
+      if (pagina()) return true;
+      try {
+        const m = /VUELOS:\s*(\d+)/.exec(dec.decode(await chStatus.readValue()));
+        return !!m && +m[1] === flights.length;
+      } catch (e) { log('Error STATUS: ' + e.message); return false; }
+    }
+    let vloVerif = false;   // comprobación de la lista en curso (evita doble clic)
     async function exportarVlo() {
-      if (flights.length === 0) return;
+      if (flights.length === 0 || exportando || vloOkRes || delOkRes || vloVerif) return;
+      let listaOk = true;
+      if (conectadoBT) {
+        if (vloOcupada()) { mostrarToast(t('vlo_ocup')); return; }
+        const con = modConn;
+        vloVerif = true;
+        try {
+          listaOk = await listaCompleta();
+          if (!listaOk && con === modConn && conectadoBT) {   // se perdió alguna línea: pedirla de nuevo una vez
+            await colaDescarga;
+            if (con === modConn && conectadoBT && !vloOcupada()) {
+              const antes = flights;
+              await cargarLista();
+              await fsEspera;   // al terminar la lista se consulta la memoria: esperarla, si no la bajada vería la placa ocupada
+              listaOk = await listaCompleta();
+              if (!listaOk && con === modConn && conectadoBT) {   // tampoco llegó entera (o llegó vacía): juntar las dos, no perder lo que ya se tenía
+                const ids = new Set(flights.map(f => f.id));
+                flights = flights.concat(antes.filter(f => !ids.has(f.id)));
+                renderLista();
+                listaOk = await listaCompleta();
+              }
+            }
+          }
+        } finally { vloVerif = false; }
+        if (con !== modConn || !conectadoBT) { alert(t('exp_fallo')); return; }   // se cortó mientras se comprobaba
+      }
+      // faltan = sin bajar, o bajados con menos registros de los que tiene la placa (se perdieron muestras)
+      const faltan = () => flights.filter(f => !vuelosCache[f.id] || (conectadoBT && (f.n === null || vuelosCache[f.id].length < f.n))).map(f => f.id);
+      if (conectadoBT && faltan().length) {
+        if (vloOcupada()) { mostrarToast(t('vlo_ocup')); return; }
+        if (!(await vloConfirmar(faltan().length))) return;
+        if (!conectadoBT) return;
+        if (vloOcupada()) { mostrarToast(t('vlo_ocup')); return; }   // pudo empezar algo con el cartel abierto
+      }
+      setExportando(true);
+      const incompletos = [];
       const op = opIni('export', 3600000);   // 4.0.14: operación en curso (no recargar la web a mitad); cada descarga tiene su timeout por inactividad
       try {
         if (conectadoBT) {                  // asegurar todos los vuelos en caché
-          for (const f of flights) { if (!vuelosCache[f.id]) await descargarVuelo(f.id); }
+          $('cargBar').style.width = '0%'; $('cargTxt').textContent = t('cargando'); $('cargando').classList.remove('hidden');
+          await colaDescarga;
+          // Web 4.5.0: primero la cantidad de registros de los que no se cargaron en el combo, para poder comprobar que cada vuelo llegó entero
+          while (faltan().some(id => flights.find(f => f.id === id).n === null)) if (!(await pedirPagina(50)) && !(await pedirPagina(50))) break;
+          const ids = faltan();
+          for (let i = 0; i < ids.length; i++) {
+            await colaDescarga;   // si había una descarga suelta, esperarla: quizá era este mismo vuelo
+            expId = ids[i]; expPref = t('vlo_x').replace('{x}', i + 1).replace('{n}', ids.length);
+            const fl = flights.find(f => f.id === ids[i]), nEsp = fl ? fl.n : null;
+            if (vuelosCache[ids[i]] && nEsp !== null && vuelosCache[ids[i]].length >= nEsp) continue;   // lo trajo la descarga suelta
+            for (let k = 0; k < 2; k++) {   // si se pierde alguna muestra por Bluetooth, una segunda bajada; queda la más completa
+              const antes = vuelosCache[ids[i]];
+              delete vuelosCache[ids[i]];
+              try { await descargarVuelo(ids[i]); }
+              finally { if (antes && !(vuelosCache[ids[i]] && vuelosCache[ids[i]].length >= antes.length)) vuelosCache[ids[i]] = antes; }
+              if (nEsp === null) { incompletos.push(ids[i]); break; }   // la placa no informó la cantidad: no se puede comprobar, se avisa
+              if (vuelosCache[ids[i]].length >= nEsp) break;
+              log(`Vuelo ${ids[i]}: ${vuelosCache[ids[i]].length} de ${nEsp} registros`);
+              if (k === 1) incompletos.push(ids[i]);
+            }
+          }
         }
         const data = {
           formato: 'vlo', version: 1, appVersion: WEB_VERSION,
@@ -3783,8 +4076,10 @@
         a.href = url; a.download = 'vuelos.vlo'; a.click();
         URL.revokeObjectURL(url);
         log(`Exportados ${data.vuelos.length} vuelos a .vlo`);
+        if (!listaOk) alert(t('vlo_lista'));
+        if (incompletos.length) alert(t('vlo_incomp').replace('{l}', incompletos.map(i => '#' + i).join(', ')));
       } catch (e) { log('Error export .vlo: ' + e.message); alert(t('exp_fallo')); }
-      finally { opFin(op); }
+      finally { opFin(op); if (!descActiva) $('cargando').classList.add('hidden'); setExportando(false); }
     }
 
     function exportarCsvTodos() {
@@ -3856,8 +4151,10 @@
     $('btnImportar').onclick = () => $('fileVlo').click();
     $('fileVlo').addEventListener('change', (e) => { if (e.target.files[0]) importarVlo(e.target.files[0]); e.target.value = ''; });
     $('btnExportar').onclick = exportarVlo;
+    $('btnMemVlo').onclick = exportarVlo;
+    $('btnMemBorrar').onclick = borrarTodos;
     $('btnExportarCsv').onclick = exportarCsvTodos;
-    $('btnActualizar').onclick = pedirLista;
+    $('btnActualizar').onclick = actualizarLista;
     holdConfirm($('btnGuardarCfg'), guardarConfig);   // mantener para confirmar
     $('btnBaro').onclick = pedirBaro;
     $('otaModalCancel').onclick = () => { otaDlCancelado = true; if (otaDlCtl) otaDlCtl.abort(); };
@@ -3988,6 +4285,7 @@
     // Si cambia el vuelo elegido mientras se sostiene «Borrar», se cancela la sostenida
     $('selVuelo').addEventListener('change', () => holdCancelFns.forEach(h => { if (h.btn === $('btnBorrar')) h.cancelar(false); }));
     $('selVuelo').addEventListener('change', (e) => {
+      if (e.target.value === 'mas') { e.target.value = selectedId != null ? String(selectedId) : ''; cargarMas(); return; }   // Web 4.5.0
       const id = +e.target.value;
       if (id) seleccionarVuelo(id);
       else { selectedId = null; $('detalle').classList.add('hidden'); actualizarBtnBorrar(); }
@@ -4162,6 +4460,7 @@
       const r = updRemoto; if (!r || !r.fw4) return;
       if (!chOta) { alert(t('ota_nosop')); return; }
       if (otaEnCurso) return;   // ya hay una OTA/descarga en curso
+      if (hayOp()) { alert(t('upd_espera_op')); return; }   // Web 4.5.0: no mandar OTA_BEGIN en medio de una bajada (el FW atiende un comando a la vez)
       if (!otaPermitida(r.fw4.version)) { alert(t('sl_necesita')); return; }   // 4.2.0: placa sin pantalla necesita >= 4.1.0
       if (!confirmarOta(r.fw4.version, r.fw4)) return;
       $('updModal').classList.add('hidden'); updModalMostrado = true;
@@ -4174,6 +4473,7 @@
     function aplicarInertFondo(on) {
       Array.from(document.body.children).forEach(el => {
         if (el.id === 'updModal' || el.id === 'otaModal' || el.id === 'ver' || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) return;   // la franja entra y SALE del inert con el resto
+        if (on && el.id === 'vloModal') vloCancelarConfirm();
         if (on && el.id === 'delModal') delCancelarConfirm();   // confirmación de borrar-todos abierta: se cancela (resuelve false) antes de ocultarla
         if (on && el.classList.contains('modal-bg') && !hayOp()) el.classList.add('hidden');   // con una operación en curso (ej. borrado) queda visible pero inerte: se ve el progreso   // cualquier otro cartel abierto (ayuda, mods, borrar…) se cierra: no puede saltear el bloqueo
         if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');

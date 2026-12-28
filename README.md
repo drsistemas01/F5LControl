@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Firmware-4.3.2-blue" alt="Firmware 4.3.2">
-  <img src="https://img.shields.io/badge/Web-4.4.0-blue" alt="Web 4.4.0">
+  <img src="https://img.shields.io/badge/Firmware-4.5.0-blue" alt="Firmware 4.5.0">
+  <img src="https://img.shields.io/badge/Web-4.5.0-blue" alt="Web 4.5.0">
   <img src="https://img.shields.io/badge/Placa-ESP32--C3-orange" alt="Placa ESP32-C3">
   <img src="https://img.shields.io/badge/Uso-libre%20y%20gratuito-brightgreen" alt="Uso libre y gratuito">
 </p>
@@ -96,7 +96,9 @@ La web se abre con **Chrome o Edge** en PC y Android; en iPhone, con **Bluefy**.
 | **F5L** | 30 s | 90 m | No |
 | **F5L TRAINING** | 30 s | 90 m | Sí |
 
-> ⚠️ **Desde el firmware 4.3.2 hace falta el mod nuevo.** Después de actualizar, cargalo desde la web. **Si volás F5J, no actualices por ahora:** todavía no está publicado el mod nuevo de esa categoría.
+> ⚠️ **Desde el firmware 4.3.2 hace falta el mod nuevo.** Después de actualizar, cargalo desde la web. El mod nuevo de **F5J** todavía no está publicado: con el firmware actual no se puede volar esa categoría.
+>
+> ⚠️ **El firmware 4.5.0 y la web 4.5.0 son obligatorios.** El barómetro **BMP180** ya no funciona: hay que cambiarlo por un BMP280, BME280 o BMP580.
 
 La placa verifica la firma del mod en cada arranque. Su **huella** de 4 letras se ve en la pantalla, en la web y en cada vuelo grabado, para saber con qué reglas se voló.
 
@@ -131,7 +133,7 @@ Al encender tarda unos 2 segundos en tomar el mínimo del acelerador y la altura
 
 <br>
 
-Unos **200**. Con la memoria al 80 % la placa avisa, y al 90 % borra sola algunos de los más viejos al encender. **El último vuelo nunca se borra.**
+Unos **200**. Con la memoria al 80 % la placa avisa, y al 90 % borra sola los más viejos al encender, hasta bajar a cerca del 70 %. **El último vuelo nunca se borra.**
 
 👉 [Memoria de vuelos](docs/user_memoria.md)
 

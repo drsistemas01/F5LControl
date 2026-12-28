@@ -27,7 +27,7 @@ Con el **[grabador web](https://drsistemas01.github.io/F5LControl/FW/flashTool/)
 
 - conectar por Bluetooth BLE
 - elegir la categoría y **cargar el mod** en la placa (con un resumen automático de sus reglas)
-- ver en el encabezado **qué mod tiene cargado** la placa, con su versión y huella
+- ver en el encabezado **qué mod tiene cargado** la placa, con su versión y huella, y la versión del firmware
 - listar vuelos guardados
 - descargar vuelos
 - exportar vuelos `.vlo`
