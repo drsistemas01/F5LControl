@@ -7,13 +7,14 @@
     "notas": "Pantallas mas claras: vuelo NULO con los colores invertidos en el resultado; sin rearranque, la pantalla de arranque con los colores invertidos; letras de F5L mas separadas. Incluye lo de la 3.1.11-3.1.13: resultado sin zoom, entrada PWM invertida opcional y rearranque configurable."
   },
   "web": {
-    "version": "4.5.0",
-    "tipo": "seguridad",
-    "urgencia": "urgente",
-    "fecha": "2026-12-28",
-    "notas": "OBLIGATORIA. Con el firmware 4.5.0 carga los 10 vuelos mas nuevos al conectar y el resto con Cargar 10 mas. Desde el 80 % de memoria muestra un aviso con los botones para bajar los vuelos y borrarlos. Si faltan vuelos por bajar, el .vlo pide confirmacion, porque puede tardar, y avisa si algun vuelo no llego completo. La version del firmware se ve arriba.",
+    "version": "4.5.1",
+    "tipo": "menor",
+    "urgencia": "opcional",
+    "fecha": "2026-12-29",
+    "notas": "Diseno nuevo: portada con un planeador que recorre el vuelo, tarjetas tipo vidrio, luces de fondo y textos mas ordenados. Las funciones son las mismas. Si el equipo tiene activado reducir movimiento, no hay animaciones.",
     "ultimaObligatoria": "4.5.0",
     "versiones": [
+      { "v": "4.5.1", "nivel": "estetica", "fecha": "2026-12-29", "notas": "Diseno nuevo: portada con un planeador que recorre el vuelo, tarjetas tipo vidrio, luces de fondo y textos mas ordenados. Las funciones son las mismas. Si el equipo tiene activado reducir movimiento, no hay animaciones." },
       { "v": "4.5.0", "nivel": "obligatoria", "fecha": "2026-12-28", "notas": "OBLIGATORIA. Con el firmware 4.5.0 carga los 10 vuelos mas nuevos al conectar y el resto con Cargar 10 mas. Desde el 80 % de memoria muestra un aviso con los botones para bajar los vuelos y borrarlos. Si faltan vuelos por bajar, el .vlo pide confirmacion, porque puede tardar, y avisa si algun vuelo no llego completo. La version del firmware se ve arriba." },
       { "v": "4.4.0", "nivel": "mejora", "fecha": "2026-12-27", "notas": "La web avisa si el mod de la placa es viejo y pide cargar el publicado para esa categoria; los vuelos se pueden bajar igual y sin internet no bloquea nada. El resumen del mod explica que alturas muestra la pantalla. En el vuelo y en el grafico se ven la altura de corte, la maxima y la ALT FAI (antes zoom), solo si las midio la placa." },
       { "v": "4.3.1", "nivel": "mejora", "fecha": "2026-12-22", "notas": "Arreglo: en Android los botones de mantener apretado se cortaban a la mitad; ahora se llenan hasta el final." },
