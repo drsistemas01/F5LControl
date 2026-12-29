@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Firmware-4.5.0-blue" alt="Firmware 4.5.0">
-  <img src="https://img.shields.io/badge/Web-4.5.1-blue" alt="Web 4.5.1">
+  <img src="https://img.shields.io/badge/Web-4.5.2-blue" alt="Web 4.5.2">
   <img src="https://img.shields.io/badge/Placa-ESP32--C3-orange" alt="Placa ESP32-C3">
   <img src="https://img.shields.io/badge/Uso-libre%20y%20gratuito-brightgreen" alt="Uso libre y gratuito">
 </p>

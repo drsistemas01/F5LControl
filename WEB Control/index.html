@@ -150,7 +150,6 @@
     .series label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
     .series input { accent-color: var(--acc); margin: 0; }
     .series i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
-    .series i.tri { height: 8px; background: linear-gradient(90deg,#a855f7 0 33%,#2ec25a 33% 66%,#ff4d4d 66% 100%); }
     .esteq { margin: 0 0 16px; padding: 8px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: var(--fs-2); color: var(--muted); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .esteq.hidden { display: none; }   /* gana a `.esteq { display:flex }` para que `hidden` oculte de verdad */
     .esteq .est-hdr { font-weight: 700; color: var(--txt); margin-bottom: 4px; }
@@ -699,9 +698,8 @@
       <svg id="grafico" viewBox="0 0 340 270" role="img" aria-label="Altura y PWM vs tiempo"></svg>
       <div id="serieCtrl" class="series">
         <label><input type="checkbox" id="chkAlt" checked><i style="background:#ff9d3c"></i><span data-i18n="serie_alt">Altura</span></label>
-        <label><input type="checkbox" id="chkPin" checked><i style="background:#e11d1d"></i><span data-i18n="serie_pin">PWM entrada</span></label>
-        <label><input type="checkbox" id="chkPout" checked><i style="background:#1f6fe0"></i><span data-i18n="serie_pout">PWM salida</span></label>
-        <label id="lblMotor"><input type="checkbox" id="chkMotor" checked><i class="tri"></i><span data-i18n="serie_motor">Colorear por motor</span></label>
+        <label><input type="checkbox" id="chkPin" autocomplete="off"><i style="background:#e11d1d"></i><span data-i18n="serie_pin">PWM entrada</span></label>
+        <label><input type="checkbox" id="chkPout" autocomplete="off"><i style="background:#1f6fe0"></i><span data-i18n="serie_pout">PWM salida</span></label>
       </div>
       <div id="motorLeyenda" class="series hidden" style="margin-top:4px">
         <span><i style="background:#a855f7"></i><span data-i18n="ley_empuje">Motor — empuje inicial</span></span>
@@ -945,7 +943,6 @@
       serie_alt:        { es: 'Altura',               en: 'Altitude' },
       serie_pin:        { es: 'PWM entrada',          en: 'PWM in' },
       serie_pout:       { es: 'PWM salida',           en: 'PWM out' },
-      serie_motor:      { es: 'Colorear por motor',   en: 'Color by motor' },
       ley_empuje:       { es: 'Motor — empuje inicial',    en: 'Motor — initial thrust' },
       ley_planeo:       { es: 'Planeo (motor apagado)',    en: 'Glide (motor off)' },
       ley_rearme:       { es: 'Motor tras rearme',         en: 'Motor after restart' },
@@ -1416,7 +1413,7 @@
     const CH_COMMAND = 'f1a70003-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_DATA    = 'f1a70004-5b3c-4d9a-9e21-0a1b2c3d4e5f';
     const CH_OTA     = 'f1a70005-5b3c-4d9a-9e21-0a1b2c3d4e5f';   // OTA: bloques de firmware
-    const WEB_VERSION = '4.5.1'; // changelog de la Web en docs/history_WEB.md
+    const WEB_VERSION = '4.5.2'; // changelog de la Web en docs/history_WEB.md
 
     let device, chStatus, chCommand, chData, chOta;
     let flights = [];          // [{id, n, dur}]
@@ -1526,7 +1523,7 @@
     let idsProtegidos = null;      // IDs protegidos que informa la placa (línea PROT: tras FLIGHTS_END, FW >= 4.0.9); null = no llegó
     let delErrFlag = false;        // llegó DELETE_FAIL:ERR para el DELETE en curso
     let exportando = false, expId = null, expPref = '';   // Web 4.5.0: bajada del .vlo en curso, vuelo actual y "Vuelo x de n · "
-    let serieVis = { alt: true, pin: true, pout: true, motor: true };  // series visibles (colorear por motor ON por defecto)
+    let serieVis = { alt: true, pin: false, pout: false };  // series visibles; Web 4.5.2: PWM apagados al abrir, la altura siempre se colorea por motor
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
     function actualizarProgreso() {
@@ -3595,7 +3592,7 @@
       const showAlt  = serieVis.alt;
       const showPin  = serieVis.pin  && tienePwm;
       const showPout = serieVis.pout && tienePwm;
-      const useMotor = serieVis.motor && tienePwm && showAlt;
+      const useMotor = tienePwm && showAlt;
       const hayPwmEje = showPin || showPout;
 
       const W = 340, H = 270, mL = 30, mR = hayPwmEje ? 34 : 12, mT = 10, mB = 32;   // H 50% más alto (era 180) para más resolución vertical; mB deja lugar a la fila de minutos
@@ -3969,9 +3966,7 @@
       // Habilita/deshabilita las casillas de PWM según el vuelo tenga o no PWM
       $('chkPin').disabled = !tienePwm;
       $('chkPout').disabled = !tienePwm;
-      $('chkMotor').disabled = !tienePwm;
-      $('lblMotor').classList.toggle('off', !tienePwm);
-      $('motorLeyenda').classList.toggle('hidden', !useMotor);   // leyenda de colores solo con "Colorear por motor" activo
+      $('motorLeyenda').classList.toggle('hidden', !useMotor);   // leyenda de colores: solo si el vuelo tiene PWM y se ve la altura
 
       svg += `<g id="hover"></g>`;
       g.innerHTML = svg;
@@ -4493,7 +4488,6 @@
     $('chkAlt').onchange   = e => { serieVis.alt   = e.target.checked; dibujarGrafico(); };
     $('chkPin').onchange   = e => { serieVis.pin   = e.target.checked; dibujarGrafico(); };
     $('chkPout').onchange  = e => { serieVis.pout  = e.target.checked; dibujarGrafico(); };
-    $('chkMotor').onchange = e => { serieVis.motor = e.target.checked; dibujarGrafico(); };
     $('chkZona').onchange = aplicarZonaMuerta;
     $('chkEtiq').onchange = dibujarGrafico;
     // Si cambia el vuelo elegido mientras se sostiene «Borrar», se cancela la sostenida
