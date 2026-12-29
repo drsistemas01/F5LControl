@@ -43,8 +43,8 @@ Las reglas de cada categoría vienen en su mod. Una categoría puede tener una v
 
 | Mod | Tiempo de motor | Corte por altura | Rearranque | Pantalla al aterrizar | Pantalla al encender |
 |---|---:|---:|---|---|---|
-| **F5L** | 30 s | 90 m | no | CORTE, MAX y ALT FAI, cada 3 s | ARMADO y ALT FAI |
-| **F5L TRAINING** | 30 s | 90 m | sí (espera 10 s) | CORTE, MAX y ALT FAI, cada 2 s | ARMADO y ALT FAI |
+| **F5L** | 30 s | 90 m | no | CORTE y MAX, cada 3 s | ARMADO y MAX |
+| **F5L TRAINING** | 30 s | 90 m | sí (espera 10 s) | CORTE y MAX, cada 2 s | ARMADO y MAX |
 
 Qué es cada altura:
 
